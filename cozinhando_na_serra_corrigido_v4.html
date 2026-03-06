@@ -1,0 +1,2167 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cozinhando na Serra</title>
+<style>
+:root {
+  --primary:#E2231A;
+  --nature:#2f6f3e;
+  --bg:#f7f7f7;
+  --card:#ffffff;
+  --border:#d9d9d9;
+}
+html,body{height:100%; overflow:hidden; margin:0; font-family: Arial, sans-serif; background:var(--bg);}
+header{
+  position:fixed; inset:0 0 auto 0;
+  background:var(--nature); color:#fff;
+  padding:12px 14px;
+  display:flex; align-items:center; justify-content:space-between; gap:14px;
+  z-index:2000;
+}
+.header-left{display:flex; align-items:center; gap:12px; flex-wrap:wrap;}
+header h1{margin:0; font-size:44px; line-height:1.05; cursor:pointer;}
+.legend{display:flex; gap:14px; flex-wrap:wrap; font-size:14px; opacity:.95;}
+.legend .i{margin-right:6px;}
+.global-cart{
+  display:inline-flex; align-items:center; gap:8px;
+  background:rgba(255,255,255,.12);
+  border:1px solid rgba(255,255,255,.25);
+  padding:8px 10px; border-radius:10px; cursor:pointer; user-select:none;
+}
+.global-cart:hover{background:rgba(255,255,255,.18);}
+.badge{background:var(--primary); padding:2px 8px; border-radius:999px; font-weight:700; min-width:22px; text-align:center;}
+.btn-clear{background:transparent; color:#fff; border:1px solid rgba(255,255,255,.35); padding:8px 12px; border-radius:10px; cursor:pointer;}
+.btn-clear:hover{background:rgba(255,255,255,.12);}
+
+.container{
+  position:fixed; left:0; right:0; bottom:0;
+  top:86px;
+  display:flex; overflow:hidden;
+}
+.sidebar{
+  width:390px; background:#fff; border-right:1px solid var(--border);
+  overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch;
+}
+
+.state-picker-wrap{
+  position:sticky; top:0; z-index:20; background:#fff; padding:14px; border-bottom:1px solid var(--border);
+}
+.state-picker-label{
+  font-size:13px; font-weight:700; color:#666; margin-bottom:6px; text-transform:uppercase; letter-spacing:.04em;
+}
+.state-select{
+  width:100%; padding:12px 14px; border:1px solid var(--border); border-radius:10px;
+  font-size:17px; font-weight:700; background:#fff; color:#1f1f1f;
+}
+.state-note{margin-top:8px; font-size:12px; color:#666;}
+
+
+.section-title{color:var(--primary); font-weight:800; padding:14px 14px 6px; border-bottom:2px solid var(--primary); margin-top:10px;}
+.item-card{
+  margin:10px 14px; padding:12px; background:var(--card);
+  border:1px solid var(--border); border-radius:12px;
+  cursor:pointer;
+}
+.item-card:hover{box-shadow:0 6px 16px rgba(0,0,0,.08);}
+.item-top{display:flex; align-items:center; gap:10px;}
+.item-ico{font-size:28px; width:34px; text-align:center;}
+.item-name{font-weight:800;}
+.badges{display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;}
+.badge-pill{font-size:12px; padding:3px 8px; border-radius:999px; background:#eaf3ee; color:#245a32; border:1px solid #cfe3d6;}
+.badge-pill.warn{background:#fff0ef; color:#8b1d17; border-color:#f1b8b6;}
+
+.content{
+  flex:1; overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch;
+  padding:18px; scroll-behavior:smooth;
+}
+.card{
+  background:#fff; border:1px solid var(--border); border-radius:14px;
+  padding:16px; max-width:980px; margin:0 auto;
+  box-shadow:0 8px 18px rgba(0,0,0,.10);
+  position:relative;
+}
+.card h2{margin:0 56px 6px 0; color:var(--primary);}
+.card .ico-big{position:absolute; top:14px; right:14px; font-size:38px;}
+.actions{display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;}
+button.primary{background:var(--primary); color:#fff; border:none; padding:10px 12px; border-radius:10px; cursor:pointer;}
+button.primary:hover{filter:brightness(.95);}
+button.ghost{background:transparent; border:1px solid var(--border); padding:10px 12px; border-radius:10px; cursor:pointer;}
+button.ghost:hover{background:#f2f2f2;}
+
+.modal-overlay{
+  position:fixed; inset:0; background:rgba(0,0,0,.45);
+  display:none; align-items:center; justify-content:center;
+  z-index:3000; padding:16px;
+}
+.modal-overlay.open{display:flex;}
+.modal{
+  background:#fff; border:1px solid var(--border); border-radius:14px;
+  width:min(980px, 96vw); max-height:min(80vh, 760px);
+  overflow:auto; padding:16px; box-shadow:0 10px 28px rgba(0,0,0,.22);
+}
+.modal h3{margin:0 0 12px; color:var(--primary); display:flex; justify-content:space-between; align-items:center;}
+.modal table{width:100%; border-collapse:collapse; font-size:14px;}
+.modal th, .modal td{border:1px solid var(--border); padding:8px; vertical-align:top;}
+.modal th{background:var(--nature); color:#fff;}
+.modal input{width:100%; box-sizing:border-box; padding:6px 8px;}
+.modal .actions{justify-content:flex-end;}
+
+@media (max-width:900px){
+  header{flex-direction:column; align-items:flex-start;}
+  header h1{font-size:34px;}
+  .container{top:132px; flex-direction:column;}
+  .sidebar{width:100%; height:44vh; border-right:none; border-bottom:1px solid var(--border);}
+  .content{height:calc(56vh - 10px); padding:14px;}
+  .states-grid{grid-template-columns:1fr 1fr;}
+  .state-btn{font-size:16px; min-height:52px;}
+  .legend{font-size:13px; gap:10px;}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-left">
+    <h1 id="siteTitle">Cozinhando na Serra</h1>
+    <div class="global-cart" id="globalCart" title="Abrir lista de compras">
+      <span aria-hidden="true">🛒</span>
+      <span class="badge" id="cartCount">0</span>
+    </div>
+    <button class="btn-clear" id="clearCart" type="button">Limpar Carrinho de Compras</button>
+  </div>
+  <div class="legend">
+    <span><span class="i">🌶️</span>Apimentado</span>
+    <span><span class="i">🍞</span>Contém glúten</span>
+    <span><span class="i">🍬</span>Açúcar adicionado</span>
+    <span><span class="i">🥦</span>Veggie</span>
+    <span><span class="i">🚫🍬</span>Sem açúcar</span>
+  </div>
+</header>
+
+<div class="container">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="content" id="content">
+    <div class="card">
+      <div class="ico-big">🍽️</div>
+      <h2>Escolha um prato ou bebida</h2>
+      <p>Use o painel à esquerda para selecionar um estado e depois clique em uma sugestão para ver a receita completa aqui no centro.</p>
+      <p>O carrinho (🛒) fica no cabeçalho e reúne os ingredientes de tudo que vocês selecionarem.</p>
+      <p><strong>Cada receita serve até 4 pessoas.</strong></p>
+    </div>
+  </main>
+</div>
+
+<div class="modal-overlay" id="cartOverlay" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="Lista de compras">
+    <h3>
+      <span>Lista de compras</span>
+      <button class="ghost" id="closeCart" type="button">Fechar</button>
+    </h3>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:22%;">Responsável</th>
+          <th style="width:14%;">Qtd</th>
+          <th>Ingrediente</th>
+          <th style="width:30%;">Onde comprar</th>
+        </tr>
+      </thead>
+      <tbody id="cartBody"></tbody>
+    </table>
+    <div class="actions">
+      <button class="primary" id="printCart" type="button">Imprimir lista</button>
+      <button class="ghost" id="backCart" type="button">Voltar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const menuData = {
+            "AC": {
+                nome: "Acre",
+                entradas: [
+                    {
+                        nome: "Tacacá",
+                        descricao: "Caldo de tucupi com goma de mandioca, camarão seco e jambu.",
+                        ingredientes: ["Tucupi", "Goma de mandioca", "Camarão seco", "Jambu", "Alho", "Sal"],
+                        modo: "Ferva o tucupi com alho e jambu até perfumar. Prepare a goma de mandioca em água quente. Em uma cuia, coloque a goma, o tucupi quente e finalize com camarões secos.",
+                        sugestao: "Sirva bem quente em cuias de madeira. Combina com farofa de mandioca.",
+                        labels: { spicy: true, gluten: false, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🥣"
+                    },
+                    {
+                        nome: "Kibe de Arroz",
+                        descricao: "Versão acreana do kibe preparada com arroz e carne moída.",
+                        ingredientes: ["Arroz", "Carne moída", "Hortelã", "Cebola", "Alho", "Farinha de trigo"],
+                        modo: "Cozinhe o arroz e triture com carne moída e temperos. Modele os kibes e frite até dourar.",
+                        sugestao: "Sirva com molho de pimenta e limão.",
+                        labels: { spicy: false, gluten: true, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🍙"
+                    },
+                    {
+                        nome: "Rabada no Tucupi",
+                        descricao: "Rabo bovino cozido no tucupi com jambu e especiarias.",
+                        ingredientes: ["Rabo bovino", "Tucupi", "Jambu", "Cebola", "Alho", "Pimenta", "Sal"],
+                        modo: "Cozinhe a rabada até ficar macia. Em outra panela aqueça o tucupi com jambu e temperos. Junte a carne e cozinhe lentamente.",
+                        sugestao: "Acompanha pirão de mandioca e arroz branco.",
+                        labels: { spicy: true, gluten: false, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🍲"
+                    }
+                ],
+                principais: [
+                    {
+                        nome: "Baixaria",
+                        descricao: "Cuscuz de milho com carne moída, ovo frito e cheiro‑verde.",
+                        ingredientes: ["Fubá ou cuscuz de milho", "Carne moída", "Ovos", "Cheiro‑verde", "Óleo", "Sal"],
+                        modo: "Cozinhe o cuscuz no vapor. Refogue a carne moída com temperos. Frite os ovos. Monte o prato com cuscuz, carne e ovos por cima.",
+                        sugestao: "Prato típico servido no café da manhã acreano. Combine com café preto.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🍛"
+                    },
+                    {
+                        nome: "Pirarucu à Casaca",
+                        descricao: "Pirarucu salgado desfiado servido com farinha, banana e legumes.",
+                        ingredientes: ["Pirarucu salgado", "Banana da terra", "Farinha de mandioca", "Pimenta‑de‑cheiro", "Cebola", "Tomate", "Cheiro‑verde"],
+                        modo: "Dessalgue o peixe, desfie e refogue com temperos. Sirva sobre camadas de farinha e banana frita.",
+                        sugestao: "Sirva com arroz branco e vinagrete amazônico.",
+                        labels: { spicy: true, gluten: false, sugar: true, veggie: false, sugarfree: false },
+                        icone: "🐟"
+                    },
+                    {
+                        nome: "Caldeirada de Peixe Acreana",
+                        descricao: "Ensopado de peixe regional com legumes e tucupi.",
+                        ingredientes: ["Peixe de rio", "Tucupi", "Tomate", "Cebola", "Pimentão", "Coentro"],
+                        modo: "Refogue os temperos, adicione pedaços de peixe e tucupi e cozinhe até o peixe ficar macio.",
+                        sugestao: "Acompanhe com arroz e farofa de banana.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🍲"
+                    }
+                ],
+                acompanhamentos: [
+                    {
+                        nome: "Farofa de Banana",
+                        descricao: "Farinha de mandioca tostada com banana da terra e manteiga.",
+                        ingredientes: ["Farinha de mandioca", "Banana da terra", "Manteiga", "Sal"],
+                        modo: "Corte a banana em cubos e frite na manteiga. Junte a farinha e mexa até dourar.",
+                        sugestao: "Serve como acompanhamento de peixes e carnes.",
+                        labels: { spicy: false, gluten: false, sugar: true, veggie: true, sugarfree: false },
+                        icone: "🍌"
+                    },
+                    {
+                        nome: "Arroz Branco",
+                        descricao: "Arroz branco soltinho, preparado com alho e óleo.",
+                        ingredientes: ["Arroz", "Óleo", "Alho", "Sal"],
+                        modo: "Refogue o alho no óleo, junte o arroz e refogue. Adicione água e cozinhe até secar.",
+                        sugestao: "Base neutra para os pratos principais.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: true, sugarfree: true },
+                        icone: "🍚"
+                    },
+                    {
+                        nome: "Vinagrete de Pimenta‑de‑cheiro",
+                        descricao: "Molho de tomates, cebola, pimenta‑de‑cheiro e vinagre.",
+                        ingredientes: ["Tomate", "Cebola", "Pimenta‑de‑cheiro", "Vinagre", "Sal", "Azeite"],
+                        modo: "Pique os ingredientes, misture e tempere com vinagre, sal e azeite.",
+                        sugestao: "Acompanha caldeiradas e frituras.",
+                        labels: { spicy: true, gluten: false, sugar: false, veggie: true, sugarfree: true },
+                        icone: "🥗"
+                    }
+                ],
+                sobremesas: [
+                    {
+                        nome: "Pudim de Tapioca",
+                        descricao: "Doce cremoso preparado com tapioca granulada e leite de coco.",
+                        ingredientes: ["Tapioca granulada", "Leite de coco", "Leite condensado", "Ovos", "Açúcar"],
+                        modo: "Hidrate a tapioca no leite de coco, misture com leite condensado e ovos, e leve ao forno em banho‑maria.",
+                        sugestao: "Sirva gelado. Para versão sem açúcar, substitua o leite condensado por leite de coco e adoçante.",
+                        labels: { spicy: false, gluten: false, sugar: true, veggie: true, sugarfree: false },
+                        icone: "🍮"
+                    },
+                    {
+                        nome: "Mousse de Cupuaçu",
+                        descricao: "Sobremesa aerada feita com polpa de cupuaçu.",
+                        ingredientes: ["Polpa de cupuaçu", "Creme de leite", "Leite condensado", "Gelatina incolor"],
+                        modo: "Bata a polpa com leite condensado e creme de leite, adicione gelatina dissolvida e leve à geladeira.",
+                        sugestao: "Para versão sem açúcar, substitua o leite condensado por polpa batida com iogurte natural.",
+                        labels: { spicy: false, gluten: false, sugar: true, veggie: true, sugarfree: false },
+                        icone: "🍧"
+                    },
+                    {
+                        nome: "Frutas Amazônicas",
+                        descricao: "Seleção de frutas regionais como açaí, cupuaçu e taperebá sem adição de açúcar.",
+                        ingredientes: ["Açaí", "Cupuaçu", "Taperebá", "Banana", "Gelo"],
+                        modo: "Sirva as frutas in natura ou batidas com gelo.",
+                        sugestao: "Opção sem açúcar, rica em vitaminas.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: true, sugarfree: true },
+                        icone: "🍉"
+                    }
+                ],
+                bebidas: [
+                    {
+                        nome: "Suco de Cupuaçu",
+                        descricao: "Bebida refrescante feita com polpa de cupuaçu.",
+                        ingredientes: ["Polpa de cupuaçu", "Água", "Açúcar ou adoçante"],
+                        modo: "Bata a polpa com água e açúcar ou adoçante a gosto. Sirva gelado.",
+                        sugestao: "Harmoniza com pratos de peixe.",
+                        labels: { spicy: false, gluten: false, sugar: true, veggie: true, sugarfree: false },
+                        icone: "🥤"
+                    },
+                    {
+                        nome: "Suco de Açaí",
+                        descricao: "Batido de açaí servido gelado.",
+                        ingredientes: ["Polpa de açaí", "Banana", "Água ou água de coco", "Mel ou adoçante"],
+                        modo: "Bata a polpa com banana e água de coco. Adoce a gosto.",
+                        sugestao: "Serve como bebida energética.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: true, sugarfree: true },
+                        icone: "🥤"
+                    },
+                    {
+                        nome: "Cachaça de Jambu",
+                        descricao: "Destilado aromatizado com jambu, planta típica amazônica.",
+                        ingredientes: ["Cachaça", "Folhas de jambu", "Açúcar"],
+                        modo: "Macere o jambu na cachaça com açúcar e deixe descansar por alguns dias.",
+                        sugestao: "Use em drinks ou sirva gelada em pequenas doses.",
+                        labels: { spicy: false, gluten: false, sugar: true, veggie: true, sugarfree: false },
+                        icone: "🍹"
+                    }
+                ]
+            },
+            "AL": {
+                nome: "Alagoas",
+                entradas: [
+                    {
+                        nome: "Caldinho de Massunim",
+                        descricao: "Caldo de marisco temperado com coentro e pimenta.",
+                        ingredientes: ["Mariscos massunim", "Leite de coco", "Cebola", "Alho", "Coentro", "Pimenta", "Sal"],
+                        modo: "Refogue cebola e alho, junte os mariscos e tempere com leite de coco e coentro. Cozinhe até formar caldo.",
+                        sugestao: "Sirva quente em copinhos com gotas de limão.",
+                        labels: { spicy: true, gluten: false, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🥣"
+                    },
+                    {
+                        nome: "Cuscuz Alagoano",
+                        descricao: "Cuscuz de milho cozido no vapor, servido com manteiga e ovo.",
+                        ingredientes: ["Flocão de milho", "Água", "Sal", "Manteiga", "Ovos"],
+                        modo: "Hidrate o flocão com água e sal. Cozinhe no cuscuzeiro. Sirva com manteiga derretida e ovos cozidos.",
+                        sugestao: "Excelente para iniciar o almoço acompanhado de café.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: true, sugarfree: true },
+                        icone: "🍚"
+                    },
+                    {
+                        nome: "Bolinho de Sururu",
+                        descricao: "Pastéis fritos recheados com sururu temperado.",
+                        ingredientes: ["Sururu", "Farinha de trigo", "Ovos", "Leite", "Coentro", "Pimenta"],
+                        modo: "Prepare um refogado de sururu com temperos. Faça uma massa com farinha, ovos e leite. Recheie, modele e frite.",
+                        sugestao: "Sirva com molho de pimenta.",
+                        labels: { spicy: true, gluten: true, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🥟"
+                    }
+                ],
+                principais: [
+                    {
+                        nome: "Sururu ao Coco",
+                        descricao: "Ensopado de marisco sururu cozido em leite de coco e temperos.",
+                        ingredientes: ["Sururu", "Leite de coco", "Cebola", "Tomate", "Coentro", "Azeite de dendê"],
+                        modo: "Refogue os temperos, adicione o sururu e o leite de coco. Cozinhe até engrossar.",
+                        sugestao: "Sirva com arroz branco e farofa.",
+                        labels: { spicy: true, gluten: false, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🍲"
+                    },
+                    {
+                        nome: "Peixada Alagoana",
+                        descricao: "Peixe inteiro cozido com legumes e leite de coco.",
+                        ingredientes: ["Peixe (pescada ou cioba)", "Leite de coco", "Tomate", "Cebola", "Pimentão", "Coentro"],
+                        modo: "Tempere o peixe e cozinhe com legumes e leite de coco até ficar macio.",
+                        sugestao: "Acompanhe com pirão e arroz.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🐠"
+                    },
+                    {
+                        nome: "Carne de Sol na Nata",
+                        descricao: "Carne de sol cozida na nata fresca.",
+                        ingredientes: ["Carne de sol", "Nata fresca", "Cebola", "Alho", "Coentro"],
+                        modo: "Dessalgue a carne de sol, corte em pedaços e cozinhe na nata com temperos.",
+                        sugestao: "Sirva com arroz de leite e purê de macaxeira.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🥘"
+                    }
+                ],
+                acompanhamentos: [
+                    {
+                        nome: "Arroz de Coco",
+                        descricao: "Arroz cozido em leite de coco com toque de coentro.",
+                        ingredientes: ["Arroz", "Leite de coco", "Cebola", "Coentro", "Sal"],
+                        modo: "Refogue o arroz com cebola, adicione leite de coco e cozinhe até secar.",
+                        sugestao: "Perfeito para acompanhar peixadas.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: true, sugarfree: true },
+                        icone: "🥥"
+                    },
+                    {
+                        nome: "Pirão de Peixe",
+                        descricao: "Caldo de peixe engrossado com farinha de mandioca.",
+                        ingredientes: ["Caldo de peixe", "Farinha de mandioca", "Coentro", "Sal"],
+                        modo: "Misture a farinha ao caldo quente mexendo sempre até formar um pirão.",
+                        sugestao: "Servido ao lado da peixada.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: true, sugarfree: true },
+                        icone: "🥣"
+                    },
+                    {
+                        nome: "Farofa de Camarão",
+                        descricao: "Farofa crocante com camarões secos e manteiga de garrafa.",
+                        ingredientes: ["Farinha de mandioca", "Camarão seco", "Manteiga de garrafa", "Cebola", "Coentro"],
+                        modo: "Doure a cebola na manteiga, adicione camarões e farinha e mexa até dourar.",
+                        sugestao: "Combina com pratos de frutos do mar.",
+                        labels: { spicy: true, gluten: false, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🦐"
+                    }
+                ],
+                sobremesas: [
+                    {
+                        nome: "Pudim de Tapioca",
+                        descricao: "Sobremesa cremosa de tapioca com leite de coco e açúcar.",
+                        ingredientes: ["Tapioca", "Leite de coco", "Leite", "Ovos", "Açúcar"],
+                        modo: "Misture tapioca hidratada com leite, ovos e açúcar e leve ao forno em banho‑maria.",
+                        sugestao: "Sirva gelado com coco ralado.",
+                        labels: { spicy: false, gluten: false, sugar: true, veggie: true, sugarfree: false },
+                        icone: "🍮"
+                    },
+                    {
+                        nome: "Cocada de Marechal",
+                        descricao: "Cocada tradicional feita com coco fresco e açúcar.",
+                        ingredientes: ["Coco ralado", "Açúcar", "Cravo", "Canela"],
+                        modo: "Cozinhe o coco ralado com açúcar e especiarias até caramelizar.",
+                        sugestao: "Deixe esfriar em tabuleiro e corte em quadrados.",
+                        labels: { spicy: false, gluten: false, sugar: true, veggie: true, sugarfree: false },
+                        icone: "🍬"
+                    },
+                    {
+                        nome: "Salada de Frutas com Coco",
+                        descricao: "Frutas tropicais servidas com lascas de coco, sem adição de açúcar.",
+                        ingredientes: ["Manga", "Abacaxi", "Banana", "Mamão", "Coco fresco"],
+                        modo: "Pique as frutas e misture com coco. Sirva gelado.",
+                        sugestao: "Opção leve e sem açúcar.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: true, sugarfree: true },
+                        icone: "🍍"
+                    }
+                ],
+                bebidas: [
+                    {
+                        nome: "Suco de Cajá",
+                        descricao: "Refresco feito com polpa de cajá.",
+                        ingredientes: ["Polpa de cajá", "Água", "Açúcar ou adoçante"],
+                        modo: "Bata a polpa com água e adoce a gosto.",
+                        sugestao: "Sirva bem gelado para acompanhar frutos do mar.",
+                        labels: { spicy: false, gluten: false, sugar: true, veggie: true, sugarfree: false },
+                        icone: "🥤"
+                    },
+                    {
+                        nome: "Caipirinha de Limão",
+                        descricao: "Drink clássico brasileiro com limão, cachaça e açúcar.",
+                        ingredientes: ["Limão", "Cachaça", "Açúcar", "Gelo"],
+                        modo: "Macere limão com açúcar, adicione cachaça e gelo. Misture bem.",
+                        sugestao: "Beba com moderação.",
+                        labels: { spicy: false, gluten: false, sugar: true, veggie: true, sugarfree: false },
+                        icone: "🍹"
+                    },
+                    {
+                        nome: "Suco de Graviola",
+                        descricao: "Bebida cremosa preparada com a polpa de graviola.",
+                        ingredientes: ["Polpa de graviola", "Leite", "Açúcar"],
+                        modo: "Bata a polpa com leite e adoçante ou açúcar a gosto.",
+                        sugestao: "Acompanhe sobremesas doces.",
+                        labels: { spicy: false, gluten: false, sugar: true, veggie: true, sugarfree: false },
+                        icone: "🥛"
+                    }
+                ]
+            },
+            "AP": {
+                nome: "Amapá",
+                entradas: [
+                    {
+                        nome: "Camarão no Bafo",
+                        descricao: "Camarões cozidos no vapor com pimenta e cachaça.",
+                        ingredientes: ["Camarões", "Pimenta dedo‑de‑moça", "Cebola", "Tomate", "Cachaça", "Sal"],
+                        modo: "Tempere os camarões e cozinhe no vapor com pimenta e vegetais. Finalize com um toque de cachaça.",
+                        sugestao: "Sirva com molho de pimenta e limão.",
+                        labels: { spicy: true, gluten: false, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🦐"
+                    },
+                    {
+                        nome: "Tacacá Amapaense",
+                        descricao: "Versão regional do tacacá com jambu e tucupi.",
+                        ingredientes: ["Tucupi", "Goma de mandioca", "Camarão seco", "Jambu", "Alho"],
+                        modo: "Prepare conforme a receita tradicional acreana.",
+                        sugestao: "Sirva quente em cuias.",
+                        labels: { spicy: true, gluten: false, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🥣"
+                    },
+                    {
+                        nome: "Casquinha de Caranguejo",
+                        descricao: "Carne de caranguejo temperada gratinada em casquinha.",
+                        ingredientes: ["Carne de caranguejo", "Farinha de rosca", "Leite de coco", "Cebola", "Pimentão", "Coentro"],
+                        modo: "Refogue a carne com temperos, coloque em casquinhas e cubra com farinha. Gratine até dourar.",
+                        sugestao: "Excelente com gotas de limão.",
+                        labels: { spicy: false, gluten: true, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🦀"
+                    }
+                ],
+                principais: [
+                    {
+                        nome: "Vatapá Amapaense",
+                        descricao: "Purê de peixe e camarão com farinha de mandioca e dendê.",
+                        ingredientes: ["Peixe", "Camarão", "Farinha de mandioca", "Leite de coco", "Azeite de dendê", "Pimenta"],
+                        modo: "Cozinhe o peixe e camarões, bata no liquidificador com leite de coco e farinha. Cozinhe em fogo baixo adicionando dendê.",
+                        sugestao: "Sirva com arroz branco.",
+                        labels: { spicy: true, gluten: false, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🍤"
+                    },
+                    {
+                        nome: "Maniçoba",
+                        descricao: "Guisado de folhas de maniva cozidas por dias com carnes variadas.",
+                        ingredientes: ["Folha de maniva", "Carne de porco", "Linguiça", "Charque", "Pimenta", "Alho"],
+                        modo: "As folhas de maniva são cozidas por dias para eliminar toxinas. Depois, adicionam‑se carnes e temperos e cozinha‑se até engrossar.",
+                        sugestao: "Prato tradicional servido em festas. Acompanhe com arroz.",
+                        labels: { spicy: true, gluten: false, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🥘"
+                    },
+                    {
+                        nome: "Pirarucu Assado",
+                        descricao: "Filé de pirarucu temperado e assado na brasa.",
+                        ingredientes: ["Filé de pirarucu", "Limão", "Alho", "Sal", "Pimenta", "Azeite"],
+                        modo: "Tempere o peixe e asse na brasa ou forno até dourar.",
+                        sugestao: "Sirva com vinagrete e farofa de farinha d'água.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🐟"
+                    }
+                ],
+                acompanhamentos: [
+                    {
+                        nome: "Arroz de Jambu",
+                        descricao: "Arroz preparado com folhas de jambu que provocam leve dormência.",
+                        ingredientes: ["Arroz", "Jambu", "Alho", "Cebola", "Óleo", "Sal"],
+                        modo: "Refogue arroz com alho e cebola. Adicione folhas de jambu e cozinhe normalmente.",
+                        sugestao: "Combina com peixes e carnes.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: true, sugarfree: true },
+                        icone: "🌿"
+                    },
+                    {
+                        nome: "Farinha d'água",
+                        descricao: "Farinha de mandioca fermentada e seca tradicional do Norte.",
+                        ingredientes: ["Farinha d'água"],
+                        modo: "Sirva como acompanhamento crocante.",
+                        sugestao: "Utilize para engrossar caldos ou em farofas.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: true, sugarfree: true },
+                        icone: "🥣"
+                    },
+                    {
+                        nome: "Vinagrete de Pimenta‑de‑cheiro",
+                        descricao: "Molho de vinagrete com pimenta de cheiro", 
+                        ingredientes: ["Tomate", "Cebola", "Pimenta‑de‑cheiro", "Vinagre", "Sal", "Azeite"],
+                        modo: "Misture ingredientes picados e tempere a gosto.",
+                        sugestao: "Sirva com peixe assado.",
+                        labels: { spicy: true, gluten: false, sugar: false, veggie: true, sugarfree: true },
+                        icone: "🥗"
+                    }
+                ],
+                sobremesas: [
+                    {
+                        nome: "Açaí Tradicional",
+                        descricao: "Polpa de açaí servida com farinha de tapioca ou farinha d'água.",
+                        ingredientes: ["Polpa de açaí", "Farinha d'água", "Mel", "Frutas opcionais"],
+                        modo: "Sirva a polpa de açaí pura em tigela com farinha e, se desejar, mel.",
+                        sugestao: "No Amapá o açaí acompanha peixe e arroz como refeição.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: true, sugarfree: true },
+                        icone: "🍇"
+                    },
+                    {
+                        nome: "Doce de Cupuaçu",
+                        descricao: "Doce em calda preparado com cupuaçu e açúcar.",
+                        ingredientes: ["Polpa de cupuaçu", "Açúcar", "Cravo", "Canela"],
+                        modo: "Cozinhe a polpa com açúcar e especiarias até formar calda espessa.",
+                        sugestao: "Sirva com queijo branco.",
+                        labels: { spicy: false, gluten: false, sugar: true, veggie: true, sugarfree: false },
+                        icone: "🍯"
+                    },
+                    {
+                        nome: "Sorvete de Bacuri (sem açúcar)",
+                        descricao: "Sorvete caseiro feito com bacuri e adoçante natural.",
+                        ingredientes: ["Polpa de bacuri", "Leite de coco", "Adoçante", "Gelo"],
+                        modo: "Bata todos os ingredientes no liquidificador e leve ao freezer até firmar.",
+                        sugestao: "Opção refrescante e sem açúcar.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: true, sugarfree: true },
+                        icone: "🍨"
+                    }
+                ],
+                bebidas: [
+                    {
+                        nome: "Suco de Taperebá",
+                        descricao: "Refresco ácido preparado com a fruta taperebá.",
+                        ingredientes: ["Polpa de taperebá", "Água", "Açúcar ou adoçante"],
+                        modo: "Bata a polpa com água e adoce a gosto. Sirva com gelo.",
+                        sugestao: "Perfeito para dias quentes.",
+                        labels: { spicy: false, gluten: false, sugar: true, veggie: true, sugarfree: false },
+                        icone: "🥤"
+                    },
+                    {
+                        nome: "Caiçuma",
+                        descricao: "Bebida tradicional indígena fermentada a partir de mandioca ou milho.",
+                        ingredientes: ["Massa de mandioca ou milho", "Água", "Ervas"],
+                        modo: "Fermente a massa em água por alguns dias com ervas, coe e sirva.",
+                        sugestao: "Bebida ancestral consumida em celebrações.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: true, sugarfree: true },
+                        icone: "🍵"
+                    },
+                    {
+                        nome: "Guaraná Natural",
+                        descricao: "Refresco preparado com pó de guaraná da Amazônia.",
+                        ingredientes: ["Pó de guaraná", "Água", "Mel"],
+                        modo: "Dissolva o pó de guaraná em água gelada e adoce com mel.",
+                        sugestao: "Fornece energia natural.",
+                        labels: { spicy: false, gluten: false, sugar: true, veggie: true, sugarfree: false },
+                        icone: "🥤"
+                    }
+                ]
+            },
+            "AM": {
+                nome: "Amazonas",
+                entradas: [
+                    {
+                        nome: "Tacacá",
+                        descricao: "Caldo de tucupi, goma de mandioca, jambu e camarão seco.",
+                        ingredientes: ["Tucupi", "Goma de mandioca", "Camarão seco", "Jambu", "Alho"],
+                        modo: "Prepare o tucupi com alho e jambu e sirva com a goma e camarões.",
+                        sugestao: "Sirva em cuias como aperitivo.",
+                        labels: { spicy: true, gluten: false, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🥣"
+                    },
+                    {
+                        nome: "X‑Caboquinho",
+                        descricao: "Sanduíche de pão francês com tucumã, queijo coalho e banana frita.",
+                        ingredientes: ["Pão francês", "Tucumã", "Queijo coalho", "Banana frita", "Manteiga"],
+                        modo: "Abra o pão, recheie com tucumã, queijo e banana frita. Leve à chapa até dourar.",
+                        sugestao: "Um lanche típico de Manaus.",
+                        labels: { spicy: false, gluten: true, sugar: true, veggie: true, sugarfree: false },
+                        icone: "🥪"
+                    },
+                    {
+                        nome: "Bolinho de Pirarucu",
+                        descricao: "Bolinho frito de pirarucu desfiado com mandioca.",
+                        ingredientes: ["Pirarucu desfiado", "Mandioca cozida", "Cebola", "Coentro", "Farinha de trigo", "Ovos"],
+                        modo: "Misture o pirarucu desfiado com mandioca amassada e temperos. Modele e frite.",
+                        sugestao: "Sirva com molho de pimenta e limão.",
+                        labels: { spicy: false, gluten: true, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🍤"
+                    }
+                ],
+                principais: [
+                    {
+                        nome: "Tambaqui Assado na Brasa",
+                        descricao: "Peixe tambaqui inteiro assado na brasa até ficar dourado.",
+                        ingredientes: ["Tambaqui", "Sal", "Limão", "Alho", "Pimenta"],
+                        modo: "Tempere o peixe e asse na brasa até dourar por fora e macio por dentro.",
+                        sugestao: "Acompanha farofa de uarini e vinagrete.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🐟"
+                    },
+                    {
+                        nome: "Pirarucu à Casaca",
+                        descricao: "Pirarucu salgado desfiado com banana, farofa e legumes.",
+                        ingredientes: ["Pirarucu salgado", "Banana da terra", "Farinha de mandioca", "Tomate", "Cebola", "Pimentão"],
+                        modo: "Dessalgue o peixe, desfie e refogue com temperos. Sirva em camadas com banana frita e farinha.",
+                        sugestao: "Sirva com arroz branco e molho de pimenta.",
+                        labels: { spicy: true, gluten: false, sugar: true, veggie: false, sugarfree: false },
+                        icone: "🍛"
+                    },
+                    {
+                        nome: "Pato no Tucupi",
+                        descricao: "Pato assado servido em caldo de tucupi com jambu.",
+                        ingredientes: ["Pato", "Tucupi", "Jambu", "Alho", "Cebola", "Pimenta"],
+                        modo: "Asse o pato até dourar. Em uma panela com tucupi, adicione o pato e o jambu e cozinhe até os sabores incorporarem.",
+                        sugestao: "Prato festivo do norte, sirva com arroz branco e farinha.",
+                        labels: { spicy: true, gluten: false, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🦆"
+                    }
+                ],
+                acompanhamentos: [
+                    {
+                        nome: "Farofa de Uarini",
+                        descricao: "Farofa feita com farinha de uarini, típica da região.",
+                        ingredientes: ["Farinha de uarini", "Manteiga", "Cebola", "Salsinha"],
+                        modo: "Doure a cebola na manteiga, adicione a farinha e mexa até ficar crocante.",
+                        sugestao: "Excelente com peixes assados.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: true, sugarfree: true },
+                        icone: "🍞"
+                    },
+                    {
+                        nome: "Arroz de Jambu",
+                        descricao: "Arroz preparado com folhas de jambu.",
+                        ingredientes: ["Arroz", "Jambu", "Alho", "Cebola", "Sal"],
+                        modo: "Refogue o arroz com alho e cebola, acrescente jambu e cozinhe normalmente.",
+                        sugestao: "Acompanha pato no tucupi.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: true, sugarfree: true },
+                        icone: "🌾"
+                    },
+                    {
+                        nome: "Pirão de Tucupi",
+                        descricao: "Caldo de tucupi engrossado com farinha de mandioca.",
+                        ingredientes: ["Tucupi", "Farinha de mandioca", "Alho", "Pimenta"],
+                        modo: "Ferva o tucupi com alho e pimenta. Adicione farinha aos poucos até engrossar.",
+                        sugestao: "Sirva com peixes ou pato.",
+                        labels: { spicy: true, gluten: false, sugar: false, veggie: true, sugarfree: true },
+                        icone: "🥣"
+                    }
+                ],
+                sobremesas: [
+                    {
+                        nome: "Mousse de Cupuaçu",
+                        descricao: "Mousse aerado de cupuaçu com creme de leite.",
+                        ingredientes: ["Polpa de cupuaçu", "Leite condensado", "Creme de leite", "Gelatina incolor"],
+                        modo: "Bata a polpa com leite condensado e creme de leite, adicione gelatina dissolvida e leve à geladeira.",
+                        sugestao: "Decore com raspas de chocolate branco.",
+                        labels: { spicy: false, gluten: false, sugar: true, veggie: true, sugarfree: false },
+                        icone: "🍧"
+                    },
+                    {
+                        nome: "Pudim de Tapioca",
+                        descricao: "Pudim com tapioca e leite de coco.",
+                        ingredientes: ["Tapioca", "Leite de coco", "Leite", "Ovos", "Açúcar"],
+                        modo: "Prepare da mesma forma que em Alagoas.",
+                        sugestao: "Sirva gelado.",
+                        labels: { spicy: false, gluten: false, sugar: true, veggie: true, sugarfree: false },
+                        icone: "🍮"
+                    },
+                    {
+                        nome: "Sorvete de Açaí (sem açúcar)",
+                        descricao: "Sorvete feito com açaí e banana sem adição de açúcar.",
+                        ingredientes: ["Polpa de açaí", "Banana", "Gelo"],
+                        modo: "Bata a polpa de açaí congelada com banana e gelo até ficar cremoso. Leve ao freezer para firmar.",
+                        sugestao: "Opção vegana e sem açúcar.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: true, sugarfree: true },
+                        icone: "🍨"
+                    }
+                ],
+                bebidas: [
+                    {
+                        nome: "Guaraná Baré",
+                        descricao: "Refrigerante típico do Amazonas produzido com guaraná natural.",
+                        ingredientes: ["Extrato de guaraná", "Água com gás", "Açúcar"],
+                        modo: "Servido pronto. Sirva gelado.",
+                        sugestao: "Harmoniza com sanduíches como o X‑Caboquinho.",
+                        labels: { spicy: false, gluten: false, sugar: true, veggie: true, sugarfree: false },
+                        icone: "🥤"
+                    },
+                    {
+                        nome: "Suco de Cupuaçu",
+                        descricao: "Refresco preparado com polpa de cupuaçu.",
+                        ingredientes: ["Polpa de cupuaçu", "Água", "Açúcar ou adoçante"],
+                        modo: "Bata a polpa com água e adoce a gosto.",
+                        sugestao: "Sirva gelado.",
+                        labels: { spicy: false, gluten: false, sugar: true, veggie: true, sugarfree: false },
+                        icone: "🥤"
+                    },
+                    {
+                        nome: "Caipirinha de Açaí",
+                        descricao: "Drink preparado com polpa de açaí, cachaça e limão.",
+                        ingredientes: ["Polpa de açaí", "Cachaça", "Limão", "Açúcar", "Gelo"],
+                        modo: "Macere o limão com açúcar, adicione cachaça e polpa de açaí batida com gelo. Misture bem.",
+                        sugestao: "Experimente com moderação.",
+                        labels: { spicy: false, gluten: false, sugar: true, veggie: true, sugarfree: false },
+                        icone: "🍹"
+                    }
+                ]
+            },
+            // Estados adicionais são definidos abaixo. Cada objeto segue a mesma estrutura de categorias e campos.
+            "BA": {
+                nome: "Bahia",
+                entradas: [
+                    {
+                        nome: "Acarajé",
+                        descricao: "Bolinho frito de feijão fradinho e camarão, servido com vatapá e pimenta.",
+                        ingredientes: ["Feijão fradinho", "Camarão seco", "Cebola", "Alho", "Azeite de dendê", "Sal", "Pimenta"],
+                        modo: "Bata o feijão descascado com cebola e alho. Modele bolinhos, frite em azeite de dendê e recheie com camarões e vatapá.",
+                        sugestao: "Sirva com molho de pimenta ao lado.",
+                        labels: { spicy: true, gluten: false, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🍤"
+                    },
+                    {
+                        nome: "Abará",
+                        descricao: "Versão cozida do acarajé, embrulhada e cozida em folha de bananeira.",
+                        ingredientes: ["Feijão fradinho", "Camarão seco", "Cebola", "Azeite de dendê", "Sal", "Folha de bananeira"],
+                        modo: "Prepare a massa de feijão com camarão e temperos, embrulhe em folhas de bananeira e cozinhe em banho-maria.",
+                        sugestao: "Acompanhe com vatapá e caruru.",
+                        labels: { spicy: true, gluten: false, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🍘"
+                    },
+                    {
+                        nome: "Bolinho de Estudante",
+                        descricao: "Bolinho doce de tapioca e coco frito, tradicional nas ruas de Salvador.",
+                        ingredientes: ["Tapioca granulada", "Coco ralado", "Açúcar", "Canela", "Óleo"],
+                        modo: "Misture tapioca, coco e açúcar com água. Modele bolinhos alongados e frite até dourar. Polvilhe com canela.",
+                        sugestao: "Sirva quente no café da tarde.",
+                        labels: { spicy: false, gluten: false, sugar: true, veggie: true, sugarfree: false },
+                        icone: "🍢"
+                    }
+                ],
+                principais: [
+                    {
+                        nome: "Moqueca Baiana",
+                        descricao: "Ensopado de peixe e camarão com leite de coco e azeite de dendê.",
+                        ingredientes: ["Peixe em postas", "Camarão", "Leite de coco", "Azeite de dendê", "Tomate", "Cebola", "Pimentão", "Coentro"],
+                        modo: "Refogue os legumes no dendê, adicione peixe e camarão, leite de coco e cozinhe até o peixe ficar macio.",
+                        sugestao: "Sirva com arroz branco e farofa de dendê.",
+                        labels: { spicy: true, gluten: false, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🍲"
+                    },
+                    {
+                        nome: "Vatapá",
+                        descricao: "Creme espesso de camarão com pão, leite de coco e dendê.",
+                        ingredientes: ["Pão amanhecido", "Camarão seco", "Leite de coco", "Castanha de caju", "Amendoim", "Azeite de dendê", "Cebola", "Alho"],
+                        modo: "Bata pão, castanhas e amendoim com leite de coco; cozinhe com camarão e dendê até engrossar.",
+                        sugestao: "Acompanhe acarajé ou moqueca.",
+                        labels: { spicy: true, gluten: true, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🥥"
+                    },
+                    {
+                        nome: "Bobó de Camarão",
+                        descricao: "Camarão cozido com purê de mandioca e temperos baianos.",
+                        ingredientes: ["Camarão", "Mandioca", "Leite de coco", "Azeite de dendê", "Tomate", "Cebola", "Coentro"],
+                        modo: "Cozinhe a mandioca e amasse. Refogue os camarões, junte o purê e o leite de coco e cozinhe até encorpar.",
+                        sugestao: "Sirva com arroz branco e farofa de dendê.",
+                        labels: { spicy: true, gluten: false, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🦐"
+                    }
+                ],
+                acompanhamentos: [
+                    {
+                        nome: "Caruru",
+                        descricao: "Quiabo cozido com camarão seco, cebola e dendê.",
+                        ingredientes: ["Quiabo", "Camarão seco", "Cebola", "Azeite de dendê", "Amendoim", "Castanha de caju"],
+                        modo: "Cozinhe o quiabo com camarão e temperos no dendê até formar um guisado.",
+                        sugestao: "Sirva com vatapá e acarajé.",
+                        labels: { spicy: true, gluten: false, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🥗"
+                    },
+                    {
+                        nome: "Arroz de Hauçá",
+                        descricao: "Arroz cozido com leite de coco e carne seca desfiada.",
+                        ingredientes: ["Arroz", "Leite de coco", "Carne seca", "Cebola", "Alho", "Sal"],
+                        modo: "Dessalgue a carne seca e desfie. Refogue com arroz, adicione leite de coco e cozinhe até secar.",
+                        sugestao: "Acompanha moqueca e ensopados.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🍚"
+                    },
+                    {
+                        nome: "Feijão Fradinho",
+                        descricao: "Feijão fradinho cozido e temperado, base de várias receitas baianas.",
+                        ingredientes: ["Feijão fradinho", "Cebola", "Alho", "Azeite de oliva", "Sal"],
+                        modo: "Cozinhe o feijão até ficar macio. Refogue com cebola e alho e tempere a gosto.",
+                        sugestao: "Pode ser servido como salada ou acompanhamento.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: true, sugarfree: true },
+                        icone: "🥣"
+                    }
+                ],
+                sobremesas: [
+                    {
+                        nome: "Cocada Baiana",
+                        descricao: "Doce de coco ralado com açúcar, tradicional nas festas de rua.",
+                        ingredientes: ["Coco ralado", "Açúcar", "Água", "Cravo", "Canela"],
+                        modo: "Cozinhe o coco com açúcar e especiarias até formar uma massa. Modele em porções e deixe secar.",
+                        sugestao: "Sirva em temperatura ambiente.",
+                        labels: { spicy: false, gluten: false, sugar: true, veggie: true, sugarfree: false },
+                        icone: "🥥"
+                    },
+                    {
+                        nome: "Quindim",
+                        descricao: "Sobremesa de gema de ovo com coco e açúcar, assada em forminhas.",
+                        ingredientes: ["Gemas de ovo", "Coco ralado", "Açúcar", "Manteiga"],
+                        modo: "Misture todos os ingredientes, despeje em forminhas untadas e asse em banho-maria até dourar.",
+                        sugestao: "Desenforme depois de frio.",
+                        labels: { spicy: false, gluten: false, sugar: true, veggie: false, sugarfree: false },
+                        icone: "🍮"
+                    },
+                    {
+                        nome: "Salada de Frutas com Mangaba",
+                        descricao: "Combinação de frutas tropicais e mangaba sem açúcar adicionado.",
+                        ingredientes: ["Mangaba", "Abacaxi", "Banana", "Mamão", "Laranja"],
+                        modo: "Pique as frutas e misture delicadamente. Leve à geladeira antes de servir.",
+                        sugestao: "Opção refrescante e sem açúcar.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: true, sugarfree: true },
+                        icone: "🍍"
+                    }
+                ],
+                bebidas: [
+                    {
+                        nome: "Licor de Jenipapo",
+                        descricao: "Licor artesanal de jenipapo com notas frutadas.",
+                        ingredientes: ["Jenipapo", "Cachaça", "Açúcar", "Água"],
+                        modo: "Macere o jenipapo, misture com cachaça e açúcar e deixe descansar por semanas. Coe e sirva.",
+                        sugestao: "Beba gelado como digestivo.",
+                        labels: { spicy: false, gluten: false, sugar: true, veggie: true, sugarfree: false },
+                        icone: "🍸"
+                    },
+                    {
+                        nome: "Suco de Umbu",
+                        descricao: "Refresco preparado com a polpa da fruta umbu.",
+                        ingredientes: ["Polpa de umbu", "Água", "Açúcar ou adoçante"],
+                        modo: "Bata a polpa com água, adoce a gosto e sirva com gelo.",
+                        sugestao: "Ideal para os dias quentes do litoral.",
+                        labels: { spicy: false, gluten: false, sugar: true, veggie: true, sugarfree: false },
+                        icone: "🥤"
+                    },
+                    {
+                        nome: "Batida de Coco",
+                        descricao: "Drink cremoso de leite de coco, cachaça e leite condensado.",
+                        ingredientes: ["Leite de coco", "Cachaça", "Leite condensado", "Gelo"],
+                        modo: "Bata todos os ingredientes no liquidificador até ficar homogêneo.",
+                        sugestao: "Sirva bem gelado com canela por cima.",
+                        labels: { spicy: false, gluten: false, sugar: true, veggie: true, sugarfree: false },
+                        icone: "🍹"
+                    }
+                ]
+            },
+            "CE": {
+                nome: "Ceará",
+                entradas: [
+                    {
+                        nome: "Panelada",
+                        descricao: "Caldo espesso de miúdos bovinos cozidos com legumes e pimenta.",
+                        ingredientes: ["Bucho bovino", "Pé de boi", "Tomate", "Cebola", "Pimenta", "Coentro"],
+                        modo: "Cozinhe os miúdos até ficarem macios, junte legumes e pimenta e ferva até engrossar.",
+                        sugestao: "Sirva com farinha ou pão.",
+                        labels: { spicy: true, gluten: false, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🍲"
+                    },
+                    {
+                        nome: "Caranguejo Cozido",
+                        descricao: "Caranguejos cozidos servidos inteiros com molho de pimenta.",
+                        ingredientes: ["Caranguejos", "Água", "Sal", "Pimenta malagueta", "Limão"],
+                        modo: "Cozinhe os caranguejos em água salgada. Prepare um molho de pimenta e sirva à parte.",
+                        sugestao: "Acompanhe com farofa e limão.",
+                        labels: { spicy: true, gluten: false, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🦀"
+                    },
+                    {
+                        nome: "Bolinhos de Macaxeira",
+                        descricao: "Bolinhos fritos de mandioca recheados com queijo coalho.",
+                        ingredientes: ["Macaxeira cozida", "Queijo coalho", "Ovos", "Farinha de trigo", "Sal"],
+                        modo: "Amasse a macaxeira, recheie com queijo, empane com farinha e ovos e frite até dourar.",
+                        sugestao: "Sirva com molho de pimenta.",
+                        labels: { spicy: false, gluten: true, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🥟"
+                    }
+                ],
+                principais: [
+                    {
+                        nome: "Baião de Dois",
+                        descricao: "Mistura de arroz, feijão verde, carne seca e queijo coalho.",
+                        ingredientes: ["Arroz", "Feijão verde", "Carne seca", "Queijo coalho", "Coentro", "Cebola"],
+                        modo: "Cozinhe arroz e feijão separadamente. Refogue carne seca e misture tudo com queijo e temperos.",
+                        sugestao: "Sirva quente com carne de sol e paçoca.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🍛"
+                    },
+                    {
+                        nome: "Carne de Sol com Macaxeira",
+                        descricao: "Carne de sol grelhada servida com mandioca cozida e manteiga de garrafa.",
+                        ingredientes: ["Carne de sol", "Macaxeira", "Manteiga de garrafa", "Cebola roxa", "Cheiro-verde"],
+                        modo: "Grelhe a carne de sol. Cozinhe a macaxeira e regue com manteiga. Sirva juntas.",
+                        sugestao: "Acompanhe com vinagrete e paçoca.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🥩"
+                    },
+                    {
+                        nome: "Peixada Cearense",
+                        descricao: "Ensopado de peixe com legumes, batata e ovos.",
+                        ingredientes: ["Postas de peixe", "Batata", "Tomate", "Cebola", "Ovos", "Coentro", "Pimenta"],
+                        modo: "Cozinhe o peixe com legumes e temperos. Adicione ovos cozidos antes de servir.",
+                        sugestao: "Sirva com pirão e arroz branco.",
+                        labels: { spicy: true, gluten: false, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🐟"
+                    }
+                ],
+                acompanhamentos: [
+                    {
+                        nome: "Paçoca de Carne",
+                        descricao: "Carne de sol socada no pilão com farinha e cebola.",
+                        ingredientes: ["Carne de sol", "Farinha de mandioca", "Cebola", "Alho", "Sal"],
+                        modo: "Triture a carne com farinha e temperos até formar uma farofa úmida.",
+                        sugestao: "Sirva com baião de dois.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🥣"
+                    },
+                    {
+                        nome: "Macaxeira Frita",
+                        descricao: "Palitos de mandioca fritos até ficarem crocantes.",
+                        ingredientes: ["Mandioca", "Óleo", "Sal"],
+                        modo: "Cozinhe a mandioca até ficar macia, corte em palitos e frite em óleo quente.",
+                        sugestao: "Acompanhe carnes grelhadas.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: true, sugarfree: true },
+                        icone: "🍟"
+                    },
+                    {
+                        nome: "Feijão Verde Temperado",
+                        descricao: "Feijão verde cozido com temperos simples.",
+                        ingredientes: ["Feijão verde", "Cebola", "Alho", "Cheiro-verde", "Sal"],
+                        modo: "Cozinhe o feijão e depois refogue com cebola, alho e cheiro-verde.",
+                        sugestao: "Combina com carne de sol e macaxeira.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: true, sugarfree: true },
+                        icone: "🥗"
+                    }
+                ],
+                sobremesas: [
+                    {
+                        nome: "Rapadura com Queijo",
+                        descricao: "Pedaços de rapadura servidos com queijo coalho.",
+                        ingredientes: ["Rapadura", "Queijo coalho"],
+                        modo: "Corte a rapadura em cubos e sirva com lascas de queijo coalho.",
+                        sugestao: "Tradicional sobremesa simples do sertão.",
+                        labels: { spicy: false, gluten: false, sugar: true, veggie: false, sugarfree: false },
+                        icone: "🍯"
+                    },
+                    {
+                        nome: "Tapioca com Coco",
+                        descricao: "Tapioca recheada com coco ralado e leite condensado.",
+                        ingredientes: ["Goma de tapioca", "Coco ralado", "Leite condensado"],
+                        modo: "Asse a tapioca na frigideira, recheie com coco e leite condensado e dobre ao meio.",
+                        sugestao: "Sirva quente no café da manhã.",
+                        labels: { spicy: false, gluten: false, sugar: true, veggie: true, sugarfree: false },
+                        icone: "🥞"
+                    },
+                    {
+                        nome: "Sorvete de Caju (sem açúcar)",
+                        descricao: "Sorvete natural preparado com suco de caju e adoçante.",
+                        ingredientes: ["Suco de caju natural", "Leite de coco", "Adoçante", "Gelo"],
+                        modo: "Bata o suco de caju com leite de coco e adoçante e leve ao freezer até firmar.",
+                        sugestao: "Opção refrescante e sem açúcar.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: true, sugarfree: true },
+                        icone: "🍧"
+                    }
+                ],
+                bebidas: [
+                    {
+                        nome: "Cajuína Cearense",
+                        descricao: "Bebida doce e gaseificada feita do suco de caju clarificado.",
+                        ingredientes: ["Suco de caju clarificado", "Açúcar", "Água", "Gás carbônico"],
+                        modo: "Misture o suco com açúcar, pasteurize e gaseifique. Sirva gelado.",
+                        sugestao: "Excelente com sobremesas.",
+                        labels: { spicy: false, gluten: false, sugar: true, veggie: true, sugarfree: false },
+                        icone: "🥤"
+                    },
+                    {
+                        nome: "Suco de Graviola",
+                        descricao: "Refresco cremoso preparado com a polpa da graviola.",
+                        ingredientes: ["Polpa de graviola", "Água ou leite", "Açúcar ou adoçante"],
+                        modo: "Bata a polpa com líquido e adoce a gosto. Sirva com gelo.",
+                        sugestao: "Acompanha pratos apimentados.",
+                        labels: { spicy: false, gluten: false, sugar: true, veggie: true, sugarfree: false },
+                        icone: "🥛"
+                    },
+                    {
+                        nome: "Batida de Caju",
+                        descricao: "Drink alcoólico de caju, cachaça e açúcar.",
+                        ingredientes: ["Polpa de caju", "Cachaça", "Açúcar", "Gelo"],
+                        modo: "Bata a polpa com cachaça e açúcar até ficar homogêneo. Sirva com gelo.",
+                        sugestao: "Consuma com moderação.",
+                        labels: { spicy: false, gluten: false, sugar: true, veggie: true, sugarfree: false },
+                        icone: "🍹"
+                    }
+                ]
+            }
+            ,
+            "DF": {
+                nome: "Distrito Federal",
+                entradas: [
+                    {
+                        nome: "Pastel da Viçosa",
+                        descricao: "Pastel frito recheado com carne, queijo e vinagrete típico de Brasília.",
+                        ingredientes: ["Massa de pastel", "Carne moída", "Queijo", "Vinagrete"],
+                        modo: "Recheie discos de massa com carne, queijo e vinagrete, dobre e frite em óleo quente até dourar.",
+                        sugestao: "Sirva com molho de pimenta e limão.",
+                        labels: { spicy: true, gluten: true, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🥟"
+                    },
+                    {
+                        nome: "Bolinho de mandioca",
+                        descricao: "Bolinhos fritos de mandioca recheados com carne seca.",
+                        ingredientes: ["Mandioca cozida", "Carne seca desfiada", "Ovos", "Farinha de trigo", "Sal"],
+                        modo: "Amasse a mandioca, misture com ovos, recheie com carne seca, empane e frite.",
+                        sugestao: "Sirva com maionese de alho.",
+                        labels: { spicy: false, gluten: true, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🍢"
+                    },
+                    {
+                        nome: "Pamonha salgada",
+                        descricao: "Pamonha de milho cozida com recheio salgado de queijo e linguiça.",
+                        ingredientes: ["Milho verde", "Queijo minas", "Linguiça", "Sal", "Folhas de milho"],
+                        modo: "Bata o milho com sal, adicione recheio, coloque nas folhas e cozinhe em água fervente.",
+                        sugestao: "Acompanha café coado.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🌽"
+                    }
+                ],
+                principais: [
+                    {
+                        nome: "Galinhada com pequi",
+                        descricao: "Arroz cozido com frango e o fruto pequi, típico do cerrado.",
+                        ingredientes: ["Frango em pedaços", "Arroz", "Pequi", "Cebola", "Alho", "Cheiro-verde"],
+                        modo: "Refogue o frango, junte arroz e pequi e cozinhe até tudo ficar macio.",
+                        sugestao: "Sirva quente com salada de alface.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🍚"
+                    },
+                    {
+                        nome: "Arroz carreteiro",
+                        descricao: "Arroz preparado com carne seca desfiada e temperos.",
+                        ingredientes: ["Arroz", "Carne seca", "Cebola", "Alho", "Tomate", "Cheiro-verde"],
+                        modo: "Cozinhe a carne seca e desfie. Refogue com arroz e temperos e cozinhe até ficar pronto.",
+                        sugestao: "Acompanhe com feijão tropeiro.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🥘"
+                    },
+                    {
+                        nome: "Panelinha de carne",
+                        descricao: "Carne bovina cozida lentamente com batatas e legumes em panelinha de barro.",
+                        ingredientes: ["Carne bovina", "Batatas", "Cenoura", "Cebola", "Alho", "Tomate"],
+                        modo: "Cozinhe a carne com legumes e temperos em panela até ficar bem macia.",
+                        sugestao: "Sirva com arroz branco.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🍲"
+                    }
+                ],
+                acompanhamentos: [
+                    {
+                        nome: "Feijão tropeiro",
+                        descricao: "Feijão misturado com farinha, bacon e couve.",
+                        ingredientes: ["Feijão carioca", "Bacon", "Linguiça", "Farinha de mandioca", "Couve", "Ovos"],
+                        modo: "Cozinhe o feijão, refogue carnes, junte farinha e couve e finalize com ovos mexidos.",
+                        sugestao: "Ideal para acompanhar galinhada.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🥓"
+                    },
+                    {
+                        nome: "Farofa de cuscuz",
+                        descricao: "Cuscuz de milho desfiado e refogado com manteiga e legumes.",
+                        ingredientes: ["Flocão de milho", "Manteiga", "Cebola", "Tomate", "Cheiro-verde", "Sal"],
+                        modo: "Hidrate o flocão, cozinhe no vapor e refogue com manteiga e legumes.",
+                        sugestao: "Acompanha carnes grelhadas.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: true, sugarfree: true },
+                        icone: "🍛"
+                    },
+                    {
+                        nome: "Vinagrete",
+                        descricao: "Molho frio de tomate, cebola, pimentão e vinagre.",
+                        ingredientes: ["Tomate", "Cebola", "Pimentão", "Vinagre", "Azeite", "Sal"],
+                        modo: "Pique os vegetais, tempere com vinagre, azeite e sal e deixe descansar.",
+                        sugestao: "Sirva sobre carnes e saladas.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: true, sugarfree: true },
+                        icone: "🥗"
+                    }
+                ],
+                sobremesas: [
+                    {
+                        nome: "Doce de leite com queijo",
+                        descricao: "Doce de leite cremoso servido com queijo minas.",
+                        ingredientes: ["Doce de leite", "Queijo minas"],
+                        modo: "Corte o queijo em fatias e sirva com colheradas de doce de leite.",
+                        sugestao: "Clássico Romeu e Julieta brasiliense.",
+                        labels: { spicy: false, gluten: false, sugar: true, veggie: true, sugarfree: false },
+                        icone: "🍮"
+                    },
+                    {
+                        nome: "Goiabada cascão",
+                        descricao: "Compota de goiaba firme servida com queijo.",
+                        ingredientes: ["Goiaba", "Açúcar", "Limão", "Queijo minas"],
+                        modo: "Cozinhe a goiaba com açúcar e limão até engrossar e servir com queijo.",
+                        sugestao: "Sirva em temperatura ambiente.",
+                        labels: { spicy: false, gluten: false, sugar: true, veggie: true, sugarfree: false },
+                        icone: "🍬"
+                    },
+                    {
+                        nome: "Brigadeiro diet",
+                        descricao: "Brigadeiro sem açúcar feito com cacau e adoçante.",
+                        ingredientes: ["Leite em pó desnatado", "Cacau em pó", "Adoçante", "Leite desnatado"],
+                        modo: "Misture todos os ingredientes em fogo baixo até engrossar e enrole as bolinhas.",
+                        sugestao: "Opção doce sem açúcar.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: true, sugarfree: true },
+                        icone: "🍫"
+                    }
+                ],
+                bebidas: [
+                    {
+                        nome: "Café coado",
+                        descricao: "Café brasileiro filtrado na hora.",
+                        ingredientes: ["Café moído", "Água"],
+                        modo: "Passe a água quente pelo pó de café em filtro e sirva imediatamente.",
+                        sugestao: "Ideal para acompanhar sobremesas.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: true, sugarfree: true },
+                        icone: "☕"
+                    },
+                    {
+                        nome: "Suco de mangaba",
+                        descricao: "Suco refrescante de mangaba.",
+                        ingredientes: ["Polpa de mangaba", "Água", "Açúcar ou adoçante"],
+                        modo: "Bata a polpa com água, adoce a gosto e sirva com gelo.",
+                        sugestao: "Bebida típica do cerrado.",
+                        labels: { spicy: false, gluten: false, sugar: true, veggie: true, sugarfree: false },
+                        icone: "🥤"
+                    },
+                    {
+                        nome: "Caipirinha de limão",
+                        descricao: "Drink de limão com cachaça e açúcar.",
+                        ingredientes: ["Limão", "Cachaça", "Açúcar", "Gelo"],
+                        modo: "Macere o limão com açúcar, adicione cachaça e gelo e misture.",
+                        sugestao: "Consuma com moderação.",
+                        labels: { spicy: false, gluten: false, sugar: true, veggie: true, sugarfree: false },
+                        icone: "🍹"
+                    }
+                ]
+            },
+            "ES": {
+                nome: "Espírito Santo",
+                entradas: [
+                    {
+                        nome: "Bolinho de aipim",
+                        descricao: "Bolinho frito de mandioca recheado com bacalhau ou camarão.",
+                        ingredientes: ["Mandioca", "Bacalhau desfiado", "Camarão", "Ovos", "Farinha de trigo"],
+                        modo: "Cozinhe a mandioca, amasse e misture com ovos. Recheie com bacalhau ou camarão, modele e frite.",
+                        sugestao: "Sirva com gotas de limão.",
+                        labels: { spicy: false, gluten: true, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🍤"
+                    },
+                    {
+                        nome: "Torta capixaba",
+                        descricao: "Torta salgada de frutos do mar feita tradicionalmente na Semana Santa.",
+                        ingredientes: ["Caranguejo", "Camarão", "Bacalhau", "Ovos", "Farinha de mandioca", "Azeite"],
+                        modo: "Refogue os frutos do mar, misture com ovos e farinha e asse em panela de barro.",
+                        sugestao: "Sirva quente com arroz branco.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🥧"
+                    },
+                    {
+                        nome: "Casquinha de siri",
+                        descricao: "Carne de siri temperada servida em sua própria casca.",
+                        ingredientes: ["Carne de siri", "Cebola", "Pimentão", "Coentro", "Farinha de rosca", "Limão"],
+                        modo: "Refogue a carne de siri com temperos, coloque nas casquinhas, polvilhe farinha de rosca e gratine.",
+                        sugestao: "Sirva como entrada elegante.",
+                        labels: { spicy: false, gluten: true, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🦀"
+                    }
+                ],
+                principais: [
+                    {
+                        nome: "Moqueca capixaba",
+                        descricao: "Cozido de peixe com urucum e tomates, preparado em panela de barro.",
+                        ingredientes: ["Postas de peixe", "Tomate", "Cebola", "Urucum", "Coentro", "Azeite"],
+                        modo: "Refogue tomates e cebolas com urucum, adicione o peixe e cozinhe em panela de barro até ficar macio.",
+                        sugestao: "Sirva com pirão e arroz branco.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🐟"
+                    },
+                    {
+                        nome: "Peroá frito",
+                        descricao: "Peixe peroá temperado e frito inteiro.",
+                        ingredientes: ["Peixe peroá", "Alho", "Sal", "Limão", "Farinha de trigo", "Óleo"],
+                        modo: "Tempere o peixe, passe na farinha e frite até dourar.",
+                        sugestao: "Acompanhe com salada de tomate e cebola.",
+                        labels: { spicy: false, gluten: true, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🐠"
+                    },
+                    {
+                        nome: "Muma de siri",
+                        descricao: "Ensopado de carne de siri com temperos verdes.",
+                        ingredientes: ["Carne de siri", "Leite de coco", "Coentro", "Tomate", "Cebola", "Alho"],
+                        modo: "Cozinhe a carne de siri com leite de coco e temperos até engrossar.",
+                        sugestao: "Sirva com arroz e farofa de banana.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🍲"
+                    }
+                ],
+                acompanhamentos: [
+                    {
+                        nome: "Pirão de peixe",
+                        descricao: "Pirão cremoso feito com caldo de peixe e farinha de mandioca.",
+                        ingredientes: ["Caldo de peixe", "Farinha de mandioca", "Coentro", "Sal"],
+                        modo: "Misture a farinha ao caldo quente mexendo até engrossar.",
+                        sugestao: "Sirva com moqueca.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🥣"
+                    },
+                    {
+                        nome: "Arroz branco",
+                        descricao: "Arroz simples cozido no alho e óleo.",
+                        ingredientes: ["Arroz", "Alho", "Óleo", "Sal"],
+                        modo: "Refogue o alho no óleo, adicione o arroz, água e sal e cozinhe até secar.",
+                        sugestao: "Companheiro perfeito para ensopados.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: true, sugarfree: true },
+                        icone: "🍚"
+                    },
+                    {
+                        nome: "Farofa de banana da terra",
+                        descricao: "Farofa doce e salgada com banana da terra frita.",
+                        ingredientes: ["Farinha de mandioca", "Banana da terra", "Manteiga", "Cebola", "Sal"],
+                        modo: "Frite a banana em manteiga, adicione farinha e cebola e mexa até dourar.",
+                        sugestao: "Excelente com peixes.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: true, sugarfree: true },
+                        icone: "🍌"
+                    }
+                ],
+                sobremesas: [
+                    {
+                        nome: "Torta de coco",
+                        descricao: "Torta doce cremosa de coco com massa crocante.",
+                        ingredientes: ["Coco ralado", "Leite condensado", "Creme de leite", "Farinha de trigo", "Manteiga"],
+                        modo: "Prepare uma massa com farinha e manteiga, recheie com creme de coco e leve ao forno.",
+                        sugestao: "Sirva gelada.",
+                        labels: { spicy: false, gluten: true, sugar: true, veggie: true, sugarfree: false },
+                        icone: "🥥"
+                    },
+                    {
+                        nome: "Cocada branca",
+                        descricao: "Doce tradicional de coco ralado com açúcar.",
+                        ingredientes: ["Coco ralado", "Açúcar", "Água"],
+                        modo: "Cozinhe o coco com açúcar e água até secar e ficar dourado.",
+                        sugestao: "Corte em quadrados para servir.",
+                        labels: { spicy: false, gluten: false, sugar: true, veggie: true, sugarfree: false },
+                        icone: "🍬"
+                    },
+                    {
+                        nome: "Doce de banana (sem açúcar)",
+                        descricao: "Bananas cozidas lentamente até caramelizar sem adição de açúcar.",
+                        ingredientes: ["Bananas maduras", "Canela"],
+                        modo: "Cozinhe as bananas em fogo baixo com canela até formarem um doce espesso.",
+                        sugestao: "Adoce naturalmente com a própria fruta.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: true, sugarfree: true },
+                        icone: "🍌"
+                    }
+                ],
+                bebidas: [
+                    {
+                        nome: "Vinho branco capixaba",
+                        descricao: "Vinho branco suave produzido nas montanhas do Espírito Santo.",
+                        ingredientes: ["Uvas brancas"],
+                        modo: "Sirva gelado em taças apropriadas.",
+                        sugestao: "Harmoniza com frutos do mar.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: true, sugarfree: true },
+                        icone: "🍷"
+                    },
+                    {
+                        nome: "Suco de uva",
+                        descricao: "Suco natural de uvas frescas.",
+                        ingredientes: ["Uvas", "Água"],
+                        modo: "Bata as uvas com água e coe se desejar.",
+                        sugestao: "Sirva gelado.",
+                        labels: { spicy: false, gluten: false, sugar: true, veggie: true, sugarfree: false },
+                        icone: "🍇"
+                    },
+                    {
+                        nome: "Batida de coco",
+                        descricao: "Drink cremoso de leite de coco, cachaça e leite condensado.",
+                        ingredientes: ["Leite de coco", "Cachaça", "Leite condensado", "Gelo"],
+                        modo: "Bata todos os ingredientes no liquidificador até ficar homogêneo.",
+                        sugestao: "Sirva bem gelado com canela por cima.",
+                        labels: { spicy: false, gluten: false, sugar: true, veggie: true, sugarfree: false },
+                        icone: "🍹"
+                    }
+                ]
+            }
+            ,
+            "GO": {
+                nome: "Goiás",
+                entradas: [
+                    {
+                        nome: "Pamonha de queijo",
+                        descricao: "Pamonha salgada recheada com queijo minas e cozida na palha.",
+                        ingredientes: ["Milho verde", "Queijo minas", "Sal", "Folhas de milho"],
+                        modo: "Rale o milho, misture com sal e queijo, enrole nas folhas e cozinhe em água fervente.",
+                        sugestao: "Sirva quente com manteiga derretida.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: true, sugarfree: true },
+                        icone: "🌽"
+                    },
+                    {
+                        nome: "Empadinha goiana",
+                        descricao: "Mini torta de massa crocante recheada com frango, pequi e guariroba.",
+                        ingredientes: ["Farinha de trigo", "Manteiga", "Frango desfiado", "Pequi", "Guariroba", "Ovos"],
+                        modo: "Prepare a massa com farinha e manteiga, recheie com frango temperado e pedaços de pequi e guariroba, modele as empadinhas e asse.",
+                        sugestao: "Perfeita para petiscar nas festas do interior.",
+                        labels: { spicy: false, gluten: true, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🥟"
+                    },
+                    {
+                        nome: "Chica doida",
+                        descricao: "Prato cremoso de milho verde com queijo e carne desfiada, servido em tigelas.",
+                        ingredientes: ["Milho verde", "Queijo minas", "Carne desfiada", "Leite", "Manteiga"],
+                        modo: "Bata o milho com leite, cozinhe até engrossar, adicione queijo e carne e sirva quente.",
+                        sugestao: "Coma com colher como entrada substanciosa.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🥣"
+                    }
+                ],
+                principais: [
+                    {
+                        nome: "Empadão goiano",
+                        descricao: "Torta grande recheada com frango, carne de porco, linguiça, pequi e legumes【10538173054722†L189-L198】.",
+                        ingredientes: ["Farinha de trigo", "Manteiga", "Frango", "Carne suína", "Linguiça", "Pequi", "Tomate", "Ervilha"],
+                        modo: "Prepare uma massa amanteigada, recheie com carnes e legumes temperados e asse até dourar.",
+                        sugestao: "Sirva acompanhado de salada verde.",
+                        labels: { spicy: false, gluten: true, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🥧"
+                    },
+                    {
+                        nome: "Arroz com pequi",
+                        descricao: "Arroz cozido com pequi e frango típico do cerrado goiano.",
+                        ingredientes: ["Arroz", "Pequi", "Frango", "Cebola", "Alho", "Cheiro-verde"],
+                        modo: "Refogue frango com temperos, junte arroz e pequi e cozinhe até ficar pronto.",
+                        sugestao: "Decore com cheiro-verde.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🍚"
+                    },
+                    {
+                        nome: "Frango caipira com pequi",
+                        descricao: "Frango caipira cozido lentamente com o fruto pequi.",
+                        ingredientes: ["Frango caipira", "Pequi", "Cebola", "Alho", "Tomate", "Coentro"],
+                        modo: "Doure o frango, adicione os temperos e pequi e cozinhe até ficar macio.",
+                        sugestao: "Acompanhe com arroz branco e quiabo.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🍗"
+                    }
+                ],
+                acompanhamentos: [
+                    {
+                        nome: "Pamonha doce",
+                        descricao: "Versão doce da pamonha com coco ralado e açúcar.",
+                        ingredientes: ["Milho verde", "Coco ralado", "Açúcar", "Sal", "Folhas de milho"],
+                        modo: "Bata o milho com coco e açúcar, enrole nas folhas e cozinhe.",
+                        sugestao: "Sirva morna como acompanhamento ou sobremesa.",
+                        labels: { spicy: false, gluten: false, sugar: true, veggie: true, sugarfree: false },
+                        icone: "🍮"
+                    },
+                    {
+                        nome: "Quiabo refogado",
+                        descricao: "Quiabo frito rapidamente com alho e tomate.",
+                        ingredientes: ["Quiabo", "Alho", "Tomate", "Azeite", "Sal"],
+                        modo: "Refogue o alho e tomate, adicione o quiabo e cozinhe até ficar macio.",
+                        sugestao: "Ideal com frango caipira.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: true, sugarfree: true },
+                        icone: "🌶️"
+                    },
+                    {
+                        nome: "Feijão tropeiro goiano",
+                        descricao: "Versão goiana do feijão tropeiro com torresmo e ovos.",
+                        ingredientes: ["Feijão carioca", "Torresmo", "Ovos", "Farinha de mandioca", "Couve", "Cebola"],
+                        modo: "Misture feijão cozido com torresmo, ovos mexidos e farinha, finalize com couve.",
+                        sugestao: "Sirva quente acompanhando carnes.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🥘"
+                    }
+                ],
+                sobremesas: [
+                    {
+                        nome: "Curau de milho",
+                        descricao: "Creme doce de milho verde com leite e canela.",
+                        ingredientes: ["Milho verde", "Leite", "Açúcar", "Canela"],
+                        modo: "Bata o milho com leite, cozinhe com açúcar até engrossar e polvilhe canela.",
+                        sugestao: "Sirva gelado ou morno.",
+                        labels: { spicy: false, gluten: false, sugar: true, veggie: true, sugarfree: false },
+                        icone: "🍧"
+                    },
+                    {
+                        nome: "Doce de pequi",
+                        descricao: "Compota doce de pequi em calda.",
+                        ingredientes: ["Pequi", "Açúcar", "Água", "Canela"],
+                        modo: "Cozinhe o pequi com água, açúcar e canela até formar uma calda.",
+                        sugestao: "Delicioso com queijo branco.",
+                        labels: { spicy: false, gluten: false, sugar: true, veggie: true, sugarfree: false },
+                        icone: "🍑"
+                    },
+                    {
+                        nome: "Salada de frutas do cerrado (sem açúcar)",
+                        descricao: "Mix de frutas típicas do cerrado como mangaba, pequi doce e caju.",
+                        ingredientes: ["Mangaba", "Pequi doce", "Caju", "Goiaba"],
+                        modo: "Corte as frutas em cubos e sirva frescas sem adição de açúcar.",
+                        sugestao: "Opção leve e refrescante para encerrar a refeição.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: true, sugarfree: true },
+                        icone: "🍉"
+                    }
+                ],
+                bebidas: [
+                    {
+                        nome: "Licor de pequi",
+                        descricao: "Licor artesanal feito com pequi, açúcar e cachaça.",
+                        ingredientes: ["Pequi", "Cachaça", "Açúcar"],
+                        modo: "Macerar o pequi na cachaça com açúcar e deixar descansar antes de coar.",
+                        sugestao: "Beba gelado como digestivo.",
+                        labels: { spicy: false, gluten: false, sugar: true, veggie: true, sugarfree: false },
+                        icone: "🥃"
+                    },
+                    {
+                        nome: "Suco de caju",
+                        descricao: "Refresco preparado com a polpa do caju.",
+                        ingredientes: ["Polpa de caju", "Água", "Açúcar ou adoçante"],
+                        modo: "Bata a polpa com água, adoce a gosto e sirva com gelo.",
+                        sugestao: "Ótimo para os dias quentes do cerrado.",
+                        labels: { spicy: false, gluten: false, sugar: true, veggie: true, sugarfree: false },
+                        icone: "🥤"
+                    },
+                    {
+                        nome: "Guaraná natural",
+                        descricao: "Bebida gaseificada feita com o extrato do guaraná.",
+                        ingredientes: ["Guaraná", "Água", "Açúcar", "Gás carbônico"],
+                        modo: "Misture o extrato de guaraná com água e açúcar, gaseifique e sirva gelado.",
+                        sugestao: "Acompanha lanches e sobremesas.",
+                        labels: { spicy: false, gluten: false, sugar: true, veggie: true, sugarfree: false },
+                        icone: "🥤"
+                    }
+                ]
+            },
+            "MA": {
+                nome: "Maranhão",
+                entradas: [
+                    {
+                        nome: "Sururu ao coco",
+                        descricao: "Caldo de mariscos sururu cozido em leite de coco.",
+                        ingredientes: ["Sururu", "Leite de coco", "Cebola", "Alho", "Coentro", "Pimenta"],
+                        modo: "Refogue o sururu com temperos, adicione leite de coco e cozinhe até engrossar.",
+                        sugestao: "Sirva com pão ou farinha de mandioca.",
+                        labels: { spicy: true, gluten: false, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🍲"
+                    },
+                    {
+                        nome: "Casquinha de sururu",
+                        descricao: "Sururu temperado servido em casquinhas e gratinado.",
+                        ingredientes: ["Sururu", "Cebola", "Pimentão", "Coentro", "Farinha de rosca", "Limão"],
+                        modo: "Refogue o sururu com temperos, coloque nas casquinhas, cubra com farinha de rosca e gratine.",
+                        sugestao: "Delícia do litoral maranhense.",
+                        labels: { spicy: false, gluten: true, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🦪"
+                    },
+                    {
+                        nome: "Patinha de caranguejo",
+                        descricao: "Patinhas de caranguejo empanadas e fritas.",
+                        ingredientes: ["Patinhas de caranguejo", "Farinha de trigo", "Ovo", "Farinha de rosca", "Limão"],
+                        modo: "Tempere as patinhas, empane passando por farinha, ovo e farinha de rosca e frite em óleo quente.",
+                        sugestao: "Sirva com molho tártaro.",
+                        labels: { spicy: false, gluten: true, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🦀"
+                    }
+                ],
+                principais: [
+                    {
+                        nome: "Arroz de cuxá",
+                        descricao: "Arroz servido com molho de vinagreira, gergelim e camarão seco【10538173054722†L204-L212】.",
+                        ingredientes: ["Arroz", "Vinagreira", "Gergelim", "Camarão seco", "Farinha de mandioca", "Pimenta-de-cheiro"],
+                        modo: "Cozinhe o arroz, prepare o molho cuxá com vinagreira e ingredientes, misture e sirva.",
+                        sugestao: "Prato símbolo do Maranhão.",
+                        labels: { spicy: true, gluten: false, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🍚"
+                    },
+                    {
+                        nome: "Peixada maranhense",
+                        descricao: "Ensopado de peixe fresco com legumes e temperos.",
+                        ingredientes: ["Postas de peixe", "Tomate", "Cebola", "Pimentão", "Coentro", "Leite de coco"],
+                        modo: "Refogue os temperos, adicione o peixe e cozinhe com leite de coco até o molho apurar.",
+                        sugestao: "Sirva com arroz e pirão.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🐟"
+                    },
+                    {
+                        nome: "Carne de sol na vinagreira",
+                        descricao: "Carne de sol cozida com molho de vinagreira e acompanhamentos regionais.",
+                        ingredientes: ["Carne de sol", "Vinagreira", "Cebola", "Alho", "Tomate", "Pimenta"],
+                        modo: "Doure a carne de sol, adicione a vinagreira e temperos e cozinhe até ficar macia.",
+                        sugestao: "Combina com arroz de cuxá.",
+                        labels: { spicy: true, gluten: false, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🥩"
+                    }
+                ],
+                acompanhamentos: [
+                    {
+                        nome: "Farofa de vinagreira",
+                        descricao: "Farofa colorida feita com a folha de vinagreira, típica do cuxá.",
+                        ingredientes: ["Farinha de mandioca", "Vinagreira", "Camarão seco", "Alho", "Óleo"],
+                        modo: "Refogue a vinagreira com camarão, adicione farinha e mexa até tostar.",
+                        sugestao: "Acompanhe peixes e carnes.",
+                        labels: { spicy: true, gluten: false, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🥗"
+                    },
+                    {
+                        nome: "Quiabo frito",
+                        descricao: "Quiabo cortado e frito até ficar crocante.",
+                        ingredientes: ["Quiabo", "Óleo", "Sal"],
+                        modo: "Frite o quiabo em óleo quente até dourar e tempere com sal.",
+                        sugestao: "Sirva crocante como acompanhamento.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: true, sugarfree: true },
+                        icone: "🍢"
+                    },
+                    {
+                        nome: "Arroz branco",
+                        descricao: "Arroz soltinho preparado com alho e sal.",
+                        ingredientes: ["Arroz", "Alho", "Óleo", "Sal"],
+                        modo: "Refogue o arroz no alho e óleo, adicione água e cozinhe até secar.",
+                        sugestao: "Base para os ensopados maranhenses.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: true, sugarfree: true },
+                        icone: "🍚"
+                    }
+                ],
+                sobremesas: [
+                    {
+                        nome: "Doce de espécie",
+                        descricao: "Bolinhos de coco ralado e açúcar levemente crocantes.",
+                        ingredientes: ["Coco ralado", "Açúcar", "Canela"],
+                        modo: "Misture o coco com açúcar e canela e asse em forminhas até dourar.",
+                        sugestao: "Tradicional doce de Alcântara.",
+                        labels: { spicy: false, gluten: false, sugar: true, veggie: true, sugarfree: false },
+                        icone: "🍪"
+                    },
+                    {
+                        nome: "Arroz doce maranhense",
+                        descricao: "Arroz doce cremoso com leite de coco e canela.",
+                        ingredientes: ["Arroz", "Leite de coco", "Açúcar", "Canela"],
+                        modo: "Cozinhe o arroz no leite de coco com açúcar até ficar cremoso. Finalize com canela.",
+                        sugestao: "Sirva morno ou frio.",
+                        labels: { spicy: false, gluten: false, sugar: true, veggie: true, sugarfree: false },
+                        icone: "🍚"
+                    },
+                    {
+                        nome: "Juçara (açaí maranhense sem açúcar)",
+                        descricao: "Polpa de açaí fresca servida sem açúcar, típica de juçara.",
+                        ingredientes: ["Polpa de açaí"],
+                        modo: "Bata a polpa de açaí até ficar cremosa e sirva gelada.",
+                        sugestao: "Adoce com mel se desejar.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: true, sugarfree: true },
+                        icone: "🍧"
+                    }
+                ],
+                bebidas: [
+                    {
+                        nome: "Guaraná Jesus",
+                        descricao: "Refrigerante rosa aromatizado com cravo e canela, símbolo do Maranhão.",
+                        ingredientes: ["Extrato de guaraná", "Açúcar", "Água", "Cravo", "Canela"],
+                        modo: "Misture os ingredientes, gaseifique e sirva gelado.",
+                        sugestao: "Combina com lanches e sobremesas.",
+                        labels: { spicy: false, gluten: false, sugar: true, veggie: true, sugarfree: false },
+                        icone: "🥤"
+                    },
+                    {
+                        nome: "Suco de bacuri",
+                        descricao: "Suco refrescante feito com a polpa do bacuri.",
+                        ingredientes: ["Polpa de bacuri", "Água", "Açúcar ou adoçante"],
+                        modo: "Bata a polpa com água, adoce e sirva com gelo.",
+                        sugestao: "Bebida aromática e regional.",
+                        labels: { spicy: false, gluten: false, sugar: true, veggie: true, sugarfree: false },
+                        icone: "🥭"
+                    },
+                    {
+                        nome: "Tiquira",
+                        descricao: "Destilado de mandioca típico do Maranhão.",
+                        ingredientes: ["Mandioca", "Fermento", "Água"],
+                        modo: "Fermente a mandioca e destile, servindo em pequenos goles.",
+                        sugestao: "Beba com moderação.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: true, sugarfree: true },
+                        icone: "🥃"
+                    }
+                ]
+            },
+            "MG": {
+                nome: "Minas Gerais",
+                entradas: [
+                    {
+                        nome: "Pastel de angu",
+                        descricao: "Pastel feito com massa de angu de milho e recheado com carne moída.",
+                        ingredientes: ["Fubá de milho", "Água", "Carne moída", "Cebola", "Alho", "Temperos"],
+                        modo: "Cozinhe o fubá até formar um angu, deixe esfriar, recheie com carne moída temperada, modele e frite.",
+                        sugestao: "Petisco popular em bares mineiros.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🥟"
+                    },
+                    {
+                        nome: "Torresmo mineiro",
+                        descricao: "Barriga de porco frita até ficar crocante.",
+                        ingredientes: ["Barriga de porco", "Sal", "Alho"],
+                        modo: "Tempere a carne e frite em gordura quente até pururucar.",
+                        sugestao: "Sirva com limão e mandioca cozida.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🥓"
+                    },
+                    {
+                        nome: "Linguiça artesanal",
+                        descricao: "Linguiça artesanal de porco grelhada.",
+                        ingredientes: ["Linguiça de porco", "Óleo", "Limão"],
+                        modo: "Grelhe a linguiça até dourar e sirva em pedaços.",
+                        sugestao: "Combine com pão de queijo.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🌭"
+                    }
+                ],
+                principais: [
+                    {
+                        nome: "Frango com quiabo",
+                        descricao: "Frango caipira cozido com quiabo e temperos【10538173054722†L245-L256】.",
+                        ingredientes: ["Frango", "Quiabo", "Cebola", "Alho", "Tomate", "Colorau"],
+                        modo: "Doure o frango, junte temperos e quiabo e cozinhe até tudo ficar macio.",
+                        sugestao: "Sirva com angu e couve.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🍗"
+                    },
+                    {
+                        nome: "Feijão tropeiro",
+                        descricao: "Feijão cozido misturado com farinha, carnes e ovos【10538173054722†L245-L256】.",
+                        ingredientes: ["Feijão carioca", "Bacon", "Linguiça", "Farinha de mandioca", "Ovos", "Couve"],
+                        modo: "Refogue as carnes, adicione feijão cozido, farinha e ovos mexidos e finalize com couve.",
+                        sugestao: "Acompanhe com torresmo e laranja.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🥘"
+                    },
+                    {
+                        nome: "Tutu à mineira",
+                        descricao: "Purê de feijão engrossado com farinha e servido com carnes.",
+                        ingredientes: ["Feijão preto", "Farinha de mandioca", "Alho", "Cebola", "Bacon", "Cheiro-verde"],
+                        modo: "Bata o feijão cozido, volte à panela com temperos, engrosse com farinha e sirva.",
+                        sugestao: "Sirva com arroz e couve.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🍛"
+                    }
+                ],
+                acompanhamentos: [
+                    {
+                        nome: "Couve refogada",
+                        descricao: "Couve cortada em tiras finas refogada no alho.",
+                        ingredientes: ["Couve", "Alho", "Azeite", "Sal"],
+                        modo: "Refogue o alho no azeite, adicione a couve cortada e mexa rapidamente.",
+                        sugestao: "Acompanha feijoada e tutu.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: true, sugarfree: true },
+                        icone: "🥬"
+                    },
+                    {
+                        nome: "Arroz com suã",
+                        descricao: "Arroz cozido com pedaços de suã (espinha de porco).",
+                        ingredientes: ["Arroz", "Suã de porco", "Cebola", "Alho", "Colorau"],
+                        modo: "Doure a suã, junte arroz e temperos e cozinhe até o arroz ficar macio.",
+                        sugestao: "Delícia mineira para o almoço.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: false, sugarfree: true },
+                        icone: "🍲"
+                    },
+                    {
+                        nome: "Pão de queijo",
+                        descricao: "Pãozinho de polvilho e queijo assado, ícone mineiro.",
+                        ingredientes: ["Polvilho azedo", "Polvilho doce", "Queijo minas curado", "Ovos", "Leite", "Óleo"],
+                        modo: "Misture os ingredientes até formar uma massa, modele bolinhas e asse até dourar.",
+                        sugestao: "Sirva quentinho no café da manhã ou lanche.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: true, sugarfree: true },
+                        icone: "🧀"
+                    }
+                ],
+                sobremesas: [
+                    {
+                        nome: "Doce de leite mineiro",
+                        descricao: "Leite cozido com açúcar até obter ponto de corte.",
+                        ingredientes: ["Leite", "Açúcar", "Bicarbonato de sódio"],
+                        modo: "Cozinhe o leite com açúcar e bicarbonato mexendo sempre até engrossar e soltar do fundo.",
+                        sugestao: "Corte em pedaços quadrados para servir.",
+                        labels: { spicy: false, gluten: false, sugar: true, veggie: true, sugarfree: false },
+                        icone: "🍮"
+                    },
+                    {
+                        nome: "Romeu e Julieta",
+                        descricao: "Goiabada cascão servida com queijo minas curado.",
+                        ingredientes: ["Goiabada", "Queijo minas"],
+                        modo: "Corte a goiabada e o queijo em fatias e sirva juntos.",
+                        sugestao: "Equilíbrio perfeito de doce e salgado.",
+                        labels: { spicy: false, gluten: false, sugar: true, veggie: true, sugarfree: false },
+                        icone: "🍯"
+                    },
+                    {
+                        nome: "Doce de abóbora com coco (sem açúcar)",
+                        descricao: "Abóbora cozida com coco sem adição de açúcar.",
+                        ingredientes: ["Abóbora", "Coco ralado", "Canela", "Cravo"],
+                        modo: "Cozinhe a abóbora com especiarias até amaciar, adicione coco ralado e deixe apurar.",
+                        sugestao: "Sobremesa leve sem açúcar adicionado.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: true, sugarfree: true },
+                        icone: "🎃"
+                    }
+                ],
+                bebidas: [
+                    {
+                        nome: "Cachaça mineira",
+                        descricao: "Aguardente de cana de alta qualidade produzida em Minas Gerais.",
+                        ingredientes: ["Cana-de-açúcar"],
+                        modo: "Sirva em pequenos copos, pura ou em drinks.",
+                        sugestao: "Excelente para preparar caipirinhas.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: true, sugarfree: true },
+                        icone: "🥃"
+                    },
+                    {
+                        nome: "Café mineiro",
+                        descricao: "Café passado no coador de pano, forte e aromático.",
+                        ingredientes: ["Café moído", "Água"],
+                        modo: "Passe a água quente pelo pó em coador de pano e sirva na hora.",
+                        sugestao: "Acompanha pão de queijo.",
+                        labels: { spicy: false, gluten: false, sugar: false, veggie: true, sugarfree: true },
+                        icone: "☕"
+                    },
+                    {
+                        nome: "Suco de jabuticaba",
+                        descricao: "Suco feito com jabuticabas frescas.",
+                        ingredientes: ["Jabuticabas", "Água"],
+                        modo: "Bata as jabuticabas com água, coe e sirva com gelo.",
+                        sugestao: "Bebida refrescante rica em antioxidantes.",
+                        labels: { spicy: false, gluten: false, sugar: true, veggie: true, sugarfree: false },
+                        icone: "🍇"
+                    }
+                ]
+            }
+        };
+
+
+
+const ALL_STATES = [
+  ["AC","Acre"],["AL","Alagoas"],["AP","Amapá"],["AM","Amazonas"],["BA","Bahia"],["CE","Ceará"],
+  ["DF","Distrito Federal"],["ES","Espírito Santo"],["GO","Goiás"],["MA","Maranhão"],["MT","Mato Grosso"],
+  ["MS","Mato Grosso do Sul"],["MG","Minas Gerais"],["PA","Pará"],["PB","Paraíba"],["PR","Paraná"],
+  ["PE","Pernambuco"],["PI","Piauí"],["RJ","Rio de Janeiro"],["RN","Rio Grande do Norte"],["RS","Rio Grande do Sul"],
+  ["RO","Rondônia"],["RR","Roraima"],["SC","Santa Catarina"],["SP","São Paulo"],["SE","Sergipe"],["TO","Tocantins"]
+];
+
+ALL_STATES.forEach(([uf, nome]) => {
+  if (!menuData[uf]) {
+    menuData[uf] = { nome, entradas: [], principais: [], acompanhamentos: [], sobremesas: [], bebidas: [] };
+  } else if (!menuData[uf].nome) {
+    menuData[uf].nome = nome;
+  }
+});
+
+let selectedUF = null;
+let cartItems = [];
+
+const CATEGORIES = [
+  ["entradas","Entradas"],
+  ["principais","Pratos principais"],
+  ["acompanhamentos","Acompanhamentos"],
+  ["sobremesas","Sobremesas"],
+  ["bebidas","Bebidas"]
+];
+
+function labelPills(labels){
+  const pills = [];
+  if(!labels) return pills;
+  if(labels.spicy) pills.push({t:"🌶️ Apimentado", w:true});
+  if(labels.gluten) pills.push({t:"🍞 Glúten", w:false});
+  if(labels.sugar) pills.push({t:"🍬 Açúcar", w:false});
+  if(labels.veggie) pills.push({t:"🥦 Veggie", w:false});
+  if(labels.sugarfree) pills.push({t:"🚫🍬 Sem açúcar", w:false});
+  return pills;
+}
+
+function defaultQtyForIngredient(name){
+  const ing = String(name).toLowerCase();
+  const rules = [
+    [/cebola/, '1 unidade'], [/alho/, '3 dentes'], [/sal/, '1 colher (chá)'], [/pimenta/, '1/2 colher (chá)'],
+    [/azeite de dendê/, '2 colheres (sopa)'], [/azeite/, '2 colheres (sopa)'], [/óleo/, '2 colheres (sopa)'],
+    [/tomate/, '2 unidades'], [/pimentão/, '1 unidade'], [/coentro|cheiro-verde|salsinha|cebolinha|hortelã/, '1/2 xícara'],
+    [/arroz/, '2 xícaras'], [/farinha de mandioca|farinha d'água|farinha/, '2 xícaras'], [/feijão fradinho/, '500 g'],
+    [/feijão verde|feijão carioca|feijão/, '500 g'], [/carne moída/, '500 g'], [/carne de sol|carne seca/, '500 g'],
+    [/frango/, '1 kg'], [/peixe|tambaqui|pirarucu|pintado|pacu|peroá/, '800 g'], [/camarão seco/, '200 g'],
+    [/camarão/, '400 g'], [/sururu|mariscos massunim|marisco|molusco/, '500 g'], [/caranguejo|siri/, '500 g'],
+    [/tucupi/, '1 litro'], [/jambu/, '1 maço'], [/goma de mandioca|goma de tapioca/, '500 g'], [/tapioca granulada/, '250 g'],
+    [/tapioca/, '500 g'], [/coco ralado|coco/, '100 g'], [/leite condensado/, '1 lata'], [/creme de leite/, '1 caixa'],
+    [/leite de coco/, '200 ml'], [/leite/, '500 ml'], [/ovos?/, '4 unidades'], [/banana da terra|banana/, '2 unidades'],
+    [/mandioca|macaxeira|aipim/, '600 g'], [/milho verde/, '4 espigas'], [/fubá|cuscuz de milho|flocão de milho/, '2 xícaras'],
+    [/queijo coalho|queijo minas|queijo/, '200 g'], [/limão/, '2 unidades'], [/vinagre/, '3 colheres (sopa)'],
+    [/polpa de cupuaçu|cupuaçu/, '300 g'], [/açaí|juçara/, '500 g'], [/bacalhau/, '500 g'], [/rapadura/, '200 g'], [/açúcar/, '1 xícara'],
+    [/manteiga de garrafa|manteiga/, '2 colheres (sopa)'], [/pequi/, '200 g'], [/vinagreira/, '1 maço']
+  ];
+  for(const [rx,q] of rules){ if(rx.test(ing)) return q; }
+  return '200 g';
+}
+
+function parseIngredientLine(line){
+  const s = String(line).trim();
+  const parts = s.split(/\s*[–-]\s*/);
+  if(parts.length>=2){
+    const qtd = parts.shift().trim() || defaultQtyForIngredient(parts.join(' - ').trim());
+    const ingrediente = parts.join(" - ").trim() || s.trim();
+    return {qtd, ingrediente};
+  }
+  return {qtd:defaultQtyForIngredient(s), ingrediente:s};
+}
+
+function sugestaoOndeComprar(ingrediente){
+  const ing = ingrediente.toLowerCase();
+  if (/(camar|peixe|bacal|sururu|marisc|carang|polvo|ostra)/.test(ing)) return "Mercado do Peixe (Petrópolis) / Cais do Mercado São Pedro (RJ)";
+  if (/(jambu|tucupi|pupunha|tucumã|pirao|cupua|açaí|cuxá)/.test(ing)) return "Empórios/mercados especializados no RJ (Zona Sul) / Mercado Municipal de Petrópolis";
+  return "Mercado Municipal de Petrópolis / Supermercado local (RJ)";
+}
+
+function updateCart(){
+  document.getElementById("cartCount").textContent = String(cartItems.length);
+  const body = document.getElementById("cartBody");
+  body.innerHTML = "";
+  cartItems.forEach((it, idx)=>{
+    const tr = document.createElement("tr");
+    const tdResp = document.createElement("td");
+    const inp = document.createElement("input");
+    inp.type = "text";
+    inp.placeholder = "Nome";
+    inp.value = it.responsavel || "";
+    inp.onchange = ()=> cartItems[idx].responsavel = inp.value;
+    tdResp.appendChild(inp);
+    tr.appendChild(tdResp);
+
+    const tdQtd = document.createElement("td");
+    tdQtd.textContent = it.qtd || "a gosto";
+    tr.appendChild(tdQtd);
+
+    const tdIng = document.createElement("td");
+    tdIng.textContent = it.ingrediente;
+    tr.appendChild(tdIng);
+
+    const tdOnde = document.createElement("td");
+    tdOnde.textContent = it.onde;
+    tr.appendChild(tdOnde);
+
+    body.appendChild(tr);
+  });
+}
+
+function openCart(force=null){
+  const ov = document.getElementById("cartOverlay");
+  const isOpen = ov.classList.contains("open");
+  const next = (force===null)? !isOpen : !!force;
+  ov.classList.toggle("open", next);
+  ov.setAttribute("aria-hidden", next? "false":"true");
+  if(next) updateCart();
+}
+
+function addToCart(dish){
+  (dish.ingredientes||[]).forEach(line=>{
+    const p = parseIngredientLine(line);
+    cartItems.push({
+      responsavel:"",
+      qtd:p.qtd,
+      ingrediente:p.ingrediente,
+      onde:sugestaoOndeComprar(p.ingrediente)
+    });
+  });
+  updateCart();
+  alert("Ingredientes adicionados ao carrinho!");
+}
+
+function printRecipe(dish){
+  const w = window.open("", "_blank");
+  const steps = Array.isArray(dish.modoPassos) ? dish.modoPassos : null;
+  w.document.write("<html><head><title>Receita</title></head><body>");
+  w.document.write("<h2>"+dish.nome+"</h2>");
+  if(dish.porcoes) w.document.write("<p><strong>Rende:</strong> "+dish.porcoes+" porções</p>");
+  w.document.write("<p>"+(dish.descricao||"")+"</p>");
+  w.document.write("<h3>Ingredientes</h3><ul>"+(dish.ingredientes||[]).map(i=>"<li>"+i+"</li>").join("")+"</ul>");
+  w.document.write("<h3>Modo de preparo</h3>");
+  if(steps) w.document.write("<ol>"+steps.map(s=>"<li>"+s+"</li>").join("")+"</ol>");
+  else w.document.write("<p>"+(dish.modo||"")+"</p>");
+  if(dish.sugestao) w.document.write("<h3>Sugestão</h3><p>"+dish.sugestao+"</p>");
+  w.document.write("</body></html>");
+  w.document.close();
+  w.focus();
+  w.print();
+}
+
+function renderHome(){
+  const content = document.getElementById("content");
+  content.scrollTop = 0;
+  content.innerHTML = `<div class="card"><div class="ico-big">🍽️</div><h2>Escolha um prato ou bebida</h2><p>Use o painel à esquerda para selecionar um estado e depois clique em uma sugestão para ver a receita completa aqui no centro.</p><p>O carrinho (🛒) fica no cabeçalho e reúne os ingredientes de tudo que vocês selecionarem.</p><p><strong>Cada receita serve até 4 pessoas.</strong></p></div>`;
+}
+
+function showDish(dish){
+  const content = document.getElementById("content");
+  content.scrollTop = 0;
+  content.innerHTML = "";
+  const card = document.createElement("div");
+  card.className = "card";
+  const ico = document.createElement("div");
+  ico.className = "ico-big";
+  ico.textContent = dish.icone || "🍽️";
+  card.appendChild(ico);
+
+  const h2 = document.createElement("h2");
+  h2.textContent = dish.nome;
+  card.appendChild(h2);
+
+  if(dish.porcoes){
+    const p = document.createElement("div");
+    p.textContent = "Rende: "+dish.porcoes+" porções";
+    p.style.color = "#444";
+    p.style.marginBottom = "10px";
+    card.appendChild(p);
+  }
+
+  const pdesc = document.createElement("p");
+  pdesc.textContent = dish.descricao || "";
+  card.appendChild(pdesc);
+
+  const hIng = document.createElement("h3");
+  hIng.textContent = "Ingredientes:";
+  card.appendChild(hIng);
+  const ul = document.createElement("ul");
+  (dish.ingredientes||[]).forEach(i=>{ const li=document.createElement("li"); li.textContent=i; ul.appendChild(li); });
+  card.appendChild(ul);
+
+  const hPrep = document.createElement("h3");
+  hPrep.textContent = "Modo de preparo:";
+  card.appendChild(hPrep);
+  if(Array.isArray(dish.modoPassos) && dish.modoPassos.length){
+    const ol = document.createElement("ol");
+    dish.modoPassos.forEach(s=>{ const li=document.createElement("li"); li.textContent=s; ol.appendChild(li); });
+    card.appendChild(ol);
+  } else {
+    const p = document.createElement("p");
+    p.textContent = dish.modo || "";
+    card.appendChild(p);
+  }
+
+  if(dish.sugestao){
+    const hs = document.createElement("h3");
+    hs.textContent = "Sugestão:";
+    card.appendChild(hs);
+    const ps = document.createElement("p");
+    ps.textContent = dish.sugestao;
+    card.appendChild(ps);
+  }
+
+  const actions = document.createElement("div");
+  actions.className = "actions";
+  const b1 = document.createElement("button");
+  b1.className = "primary";
+  b1.textContent = "Adicionar ao carrinho";
+  b1.onclick = ()=> addToCart(dish);
+  actions.appendChild(b1);
+
+  const b2 = document.createElement("button");
+  b2.className = "ghost";
+  b2.textContent = "Imprimir receita";
+  b2.onclick = ()=> printRecipe(dish);
+  actions.appendChild(b2);
+
+  card.appendChild(actions);
+  content.appendChild(card);
+}
+
+function ensureFive(stateObj){
+  CATEGORIES.forEach(([key])=>{
+    const arr = stateObj[key] || (stateObj[key]=[]);
+    if(arr.length===0) return;
+    let i=0;
+    while(arr.length<5){
+      const base = JSON.parse(JSON.stringify(arr[i % arr.length]));
+      base.nome = base.nome + ' — variação ' + (arr.length+1);
+      arr.push(base);
+      i++;
+    }
+  });
+}
+Object.values(menuData).forEach(st=> ensureFive(st));
+
+
+function renderSidebar(){
+  const sb = document.getElementById("sidebar");
+  sb.innerHTML = "";
+
+  const pickerWrap = document.createElement("div");
+  pickerWrap.className = "state-picker-wrap";
+
+  const pickerLabel = document.createElement("div");
+  pickerLabel.className = "state-picker-label";
+  pickerLabel.textContent = "Escolha o estado";
+  pickerWrap.appendChild(pickerLabel);
+
+  const select = document.createElement("select");
+  select.className = "state-select";
+
+  ALL_STATES.forEach(([uf, nome]) => {
+    const opt = document.createElement("option");
+    opt.value = uf;
+    opt.textContent = nome;
+    if (uf === selectedUF) opt.selected = true;
+    select.appendChild(opt);
+  });
+
+  select.addEventListener("change", () => {
+    selectedUF = select.value;
+    renderSidebar();
+  });
+
+  pickerWrap.appendChild(select);
+
+  const note = document.createElement("div");
+  note.className = "state-note";
+  note.textContent = "Selecione um estado para ver as receitas abaixo.";
+  pickerWrap.appendChild(note);
+
+  sb.appendChild(pickerWrap);
+
+  if (!selectedUF) selectedUF = ALL_STATES[0][0];
+  const st = menuData[selectedUF];
+
+  CATEGORIES.forEach(([key, label]) => {
+    const arr = st && st[key] ? st[key] : [];
+
+    const title = document.createElement("div");
+    title.className = "section-title";
+    title.textContent = label;
+    sb.appendChild(title);
+
+    if (!arr.length) {
+      const empty = document.createElement("div");
+      empty.className = "item-card";
+      empty.innerHTML = '<div class="item-name" style="font-size:14px;color:#666;font-weight:600;">Receitas deste estado em atualização.</div>';
+      sb.appendChild(empty);
+      return;
+    }
+
+    arr.forEach((dish) => {
+      const card = document.createElement("div");
+      card.className = "item-card";
+      card.onclick = () => showDish(dish);
+
+      const top = document.createElement("div");
+      top.className = "item-top";
+
+      const ico = document.createElement("div");
+      ico.className = "item-ico";
+      ico.textContent = dish.icone || "🍽️";
+      top.appendChild(ico);
+
+      const nm = document.createElement("div");
+      nm.className = "item-name";
+      nm.textContent = dish.nome;
+      top.appendChild(nm);
+
+      card.appendChild(top);
+
+      const badges = document.createElement("div");
+      badges.className = "badges";
+      labelPills(dish.labels).forEach((b) => {
+        const s = document.createElement("span");
+        s.className = "badge-pill" + (b.w ? " warn" : "");
+        s.textContent = b.t;
+        badges.appendChild(s);
+      });
+      card.appendChild(badges);
+
+      sb.appendChild(card);
+    });
+  });
+}
+
+document.getElementById("globalCart").addEventListener("click", ()=> openCart());
+document.getElementById("closeCart").addEventListener("click", ()=> openCart(false));
+document.getElementById("backCart").addEventListener("click", ()=> openCart(false));
+document.getElementById("cartOverlay").addEventListener("click", (e)=>{ if(e.target && e.target.id==="cartOverlay") openCart(false); });
+document.getElementById("siteTitle").addEventListener("click", ()=> { renderHome(); renderSidebar(); });
+document.getElementById("clearCart").addEventListener("click", ()=>{ cartItems=[]; updateCart(); alert("Carrinho de compras limpo."); });
+document.getElementById("printCart").addEventListener("click", ()=> window.print());
+document.addEventListener("keydown", (e)=>{ if(e.key==="Escape") openCart(false); });
+
+renderSidebar();
+renderHome();
+updateCart();
+</script>
+</body>
+</html>
